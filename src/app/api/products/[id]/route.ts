@@ -59,6 +59,36 @@ export async function PUT(
       },
     });
 
+    if (body.frontImage) {
+      await prisma.productImage.deleteMany({
+        where: { productId: id, isFront: true },
+      });
+      await prisma.productImage.create({
+        data: {
+          productId: id,
+          url: body.frontImage,
+          isFront: true,
+          isBack: false,
+          displayOrder: 0,
+        },
+      });
+    }
+
+    if (body.backImage) {
+      await prisma.productImage.deleteMany({
+        where: { productId: id, isBack: true },
+      });
+      await prisma.productImage.create({
+        data: {
+          productId: id,
+          url: body.backImage,
+          isFront: false,
+          isBack: true,
+          displayOrder: 1,
+        },
+      });
+    }
+
     return NextResponse.json({ success: true, product });
   } catch (error) {
     console.error("Update product failed", error);

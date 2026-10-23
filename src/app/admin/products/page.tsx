@@ -1,14 +1,28 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Plus, Trash2, Edit3, X, Check, Eye } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  Edit3,
+  X,
+  Check,
+  Eye,
+  Upload,
+  Image as ImageIcon,
+  Loader2,
+  Sparkles,
+} from "lucide-react";
 
 interface ProductRow {
   id: string;
   name: string;
   slug: string;
+  headline?: string | null;
+  description?: string | null;
+  fabricCare?: string | null;
   basePrice: number;
   salePrice?: number | null;
   isPublished: boolean;
@@ -18,26 +32,37 @@ interface ProductRow {
   category?: { name: string } | null;
 }
 
+const initialFormState = {
+  name: "",
+  slug: "",
+  headline: "",
+  description: "",
+  fabricCare: "",
+  basePrice: "",
+  salePrice: "",
+  frontImage: "/images/products/lilac-chanderi-front.jpg",
+  backImage: "/images/products/lilac-chanderi-back.jpg",
+  color: "Atelier Rose",
+  inShowroom: true,
+};
+
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
 
-  // New product form state
-  const [form, setForm] = useState({
-    name: "",
-    slug: "",
-    headline: "",
-    description: "",
-    fabricCare: "",
-    basePrice: "",
-    salePrice: "",
-    frontImage: "/images/products/lilac-chanderi-front.jpg",
-    backImage: "/images/products/lilac-chanderi-back.jpg",
-    color: "Atelier Rose",
-    inShowroom: true,
-  });
+  // Upload states
+  const [isUploadingFront, setIsUploadingFront] = useState(false);
+  const [isUploadingBack, setIsUploadingBack] = useState(false);
+  const [uploadSuccessMessage, setUploadSuccessMessage] = useState<string | null>(null);
+
+  const frontInputRef = useRef<HTMLInputElement>(null);
+  const backInputRef = useRef<HTMLInputElement>(null);
+
+  // New / Edit product form state
+  const [form, setForm] = useState(initialFormState);
 
   const loadProducts = async () => {
     try {
@@ -57,43 +82,103 @@ export default function AdminProductsPage() {
     loadProducts();
   }, []);
 
-  const handleCreateProduct = async (e: React.FormEvent) => {
+  const handleFileUpload = async (file: File, type: "front" | "back") => {
+    if (!file) return;
+
+    if (type === "front") setIsUploadingFront(true);
+    else setIsUploadingBack(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success && data.url) {
+        setForm((prev) => ({
+          ...prev,
+          [type === "front" ? "frontImage" : "backImage"]: data.url,
+        }));
+        setUploadSuccessMessage(
+          `${type === "front" ? "Front" : "Back"} silhouette uploaded!`
+        );
+        setTimeout(() => setUploadSuccessMessage(null), 3000);
+      } else {
+        alert(data.error || "Image upload failed. Please try again.");
+      }
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Error uploading image file. Please check server connection.");
+    } finally {
+      if (type === "front") setIsUploadingFront(false);
+      else setIsUploadingBack(false);
+    }
+  };
+
+  const handleEditClick = (p: ProductRow) => {
+    setEditingProductId(p.id);
+    const front =
+      p.images.find((img) => img.isFront)?.url || p.images[0]?.url || "";
+    const back =
+      p.images.find((img) => img.isBack)?.url || p.images[1]?.url || "";
+
+    setForm({
+      name: p.name,
+      slug: p.slug,
+      headline: p.headline || "",
+      description: p.description || "",
+      fabricCare: p.fabricCare || "",
+      basePrice: p.basePrice.toString(),
+      salePrice: p.salePrice ? p.salePrice.toString() : "",
+      frontImage: front,
+      backImage: back,
+      color: "Atelier Silk",
+      inShowroom: p.inShowroom,
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
-      const res = await fetch("/api/products", {
-        method: "POST",
+      const url = editingProductId
+        ? `/api/products/${editingProductId}`
+        : "/api/products";
+      const method = editingProductId ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
 
       if (res.ok) {
         setIsModalOpen(false);
-        setForm({
-          name: "",
-          slug: "",
-          headline: "",
-          description: "",
-          fabricCare: "",
-          basePrice: "",
-          salePrice: "",
-          frontImage: "/images/products/lilac-chanderi-front.jpg",
-          backImage: "/images/products/lilac-chanderi-back.jpg",
-          color: "Atelier Rose",
-          inShowroom: true,
-        });
+        setEditingProductId(null);
+        setForm(initialFormState);
         loadProducts();
+      } else {
+        const errData = await res.json().catch(() => null);
+        alert(errData?.error || "Failed to save silhouette.");
       }
     } catch (e) {
       console.error(e);
+      alert("Error saving silhouette to database.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you wish to archive "${name}" from the catalogue?`)) {
+    if (
+      !confirm(`Are you sure you wish to archive "${name}" from the catalogue?`)
+    ) {
       return;
     }
 
@@ -117,13 +202,17 @@ export default function AdminProductsPage() {
             Garments & Silhouettes
           </h1>
           <p className="text-xs text-[#888888] mt-1">
-            Add, update, and manage pricing and images for all ENDI couture pieces.
+            Add, update, and manage pricing, inventory, and photos for all ENDI couture pieces.
           </p>
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
-          className="bg-[#39FF14] text-[#111111] px-5 py-2.5 text-xs tracking-wider uppercase font-bold hover:bg-[#32e012] transition-colors flex items-center gap-2 self-start sm:self-auto"
+          onClick={() => {
+            setEditingProductId(null);
+            setForm(initialFormState);
+            setIsModalOpen(true);
+          }}
+          className="bg-[#39FF14] text-[#111111] px-5 py-2.5 text-xs tracking-wider uppercase font-bold hover:bg-[#32e012] transition-colors flex items-center gap-2 self-start sm:self-auto cursor-pointer shadow-lg shadow-[#39FF14]/10"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>ADD NEW SILHOUETTE</span>
@@ -160,11 +249,20 @@ export default function AdminProductsPage() {
                 </tr>
               ) : (
                 products.map((p) => {
-                  const totalStock = p.variants.reduce((acc, v) => acc + v.stock, 0);
-                  const frontImg = p.images.find((img) => img.isFront)?.url || p.images[0]?.url;
+                  const frontImg =
+                    p.images.find((img) => img.isFront)?.url ||
+                    p.images[0]?.url ||
+                    "";
+                  const totalStock = p.variants.reduce(
+                    (acc, v) => acc + v.stock,
+                    0
+                  );
 
                   return (
-                    <tr key={p.id} className="hover:bg-[#202020] transition-colors">
+                    <tr
+                      key={p.id}
+                      className="hover:bg-[#202020] transition-colors"
+                    >
                       <td className="py-3 px-4">
                         {frontImg && (
                           <div className="relative w-12 h-16 bg-[#111111] border border-[#333333] overflow-hidden">
@@ -204,7 +302,9 @@ export default function AdminProductsPage() {
                       <td className="py-3 px-4">
                         <span
                           className={`font-semibold ${
-                            totalStock <= 10 ? "text-amber-400" : "text-[#F5F3EE]"
+                            totalStock <= 10
+                              ? "text-amber-400"
+                              : "text-[#F5F3EE]"
                           }`}
                         >
                           {totalStock} pcs
@@ -225,6 +325,13 @@ export default function AdminProductsPage() {
                         )}
                       </td>
                       <td className="py-3 px-4 text-right space-x-3">
+                        <button
+                          onClick={() => handleEditClick(p)}
+                          className="text-[#AAAAAA] hover:text-[#39FF14] transition-colors cursor-pointer"
+                          title="Edit silhouette & images"
+                        >
+                          <Edit3 className="w-4 h-4 inline" />
+                        </button>
                         <Link
                           href={`/products/${p.slug}`}
                           target="_blank"
@@ -235,8 +342,8 @@ export default function AdminProductsPage() {
                         </Link>
                         <button
                           onClick={() => handleDelete(p.id, p.name)}
-                          className="text-rose-400 hover:text-rose-300"
-                          title="Delete product"
+                          className="text-rose-400 hover:text-rose-300 cursor-pointer"
+                          title="Archive product"
                         >
                           <Trash2 className="w-4 h-4 inline" />
                         </button>
@@ -250,13 +357,13 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Add New Silhouette Modal */}
+      {/* Silhouette Creation & Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#1A1A1A] border border-[#333333] max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative text-xs">
+          <div className="bg-[#1A1A1A] border border-[#333333] max-w-2xl w-full p-6 sm:p-8 max-h-[92vh] overflow-y-auto shadow-2xl relative text-xs">
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-6 right-6 text-lg text-[#888888] hover:text-[#F5F3EE]"
+              className="absolute top-6 right-6 text-lg text-[#888888] hover:text-[#F5F3EE] cursor-pointer"
             >
               ✕
             </button>
@@ -265,10 +372,19 @@ export default function AdminProductsPage() {
               ATELIER ARCHIVE
             </span>
             <h2 className="font-serif text-2xl text-[#F5F3EE] mb-6">
-              Create New Silhouette
+              {editingProductId
+                ? "Edit Silhouette & Imagery"
+                : "Create New Silhouette"}
             </h2>
 
-            <form onSubmit={handleCreateProduct} className="space-y-4">
+            {uploadSuccessMessage && (
+              <div className="mb-4 bg-[#39FF14]/10 border border-[#39FF14] p-3 text-[#39FF14] text-xs flex items-center gap-2">
+                <Check className="w-4 h-4" />
+                <span>{uploadSuccessMessage}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#888888] mb-1">
                   Product Name *
@@ -347,33 +463,190 @@ export default function AdminProductsPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#888888] mb-1">
-                    Front View Image URL
-                  </label>
-                  <input
-                    type="text"
-                    value={form.frontImage}
-                    onChange={(e) =>
-                      setForm({ ...form, frontImage: e.target.value })
-                    }
-                    className="w-full bg-[#111111] border border-[#333333] p-2.5 text-[#F5F3EE] font-mono text-[11px]"
-                  />
+              {/* IMAGE UPLOAD SUITE (FRONT & BACK) */}
+              <div className="pt-2">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] uppercase tracking-wider font-bold text-[#F5F3EE] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#39FF14]" />
+                    Product Imagery & Assets
+                  </span>
+                  <span className="text-[10px] text-[#888888]">
+                    Upload direct image files or enter custom URLs
+                  </span>
                 </div>
 
-                <div>
-                  <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#888888] mb-1">
-                    Back View Image URL
-                  </label>
-                  <input
-                    type="text"
-                    value={form.backImage}
-                    onChange={(e) =>
-                      setForm({ ...form, backImage: e.target.value })
-                    }
-                    className="w-full bg-[#111111] border border-[#333333] p-2.5 text-[#F5F3EE] font-mono text-[11px]"
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* FRONT VIEW IMAGE UPLOAD */}
+                  <div className="bg-[#121212] border border-[#2A2A2A] p-4 flex flex-col justify-between rounded-none">
+                    <div>
+                      <div className="flex items-center justify-between mb-2.5">
+                        <label className="text-[11px] uppercase tracking-wider font-bold text-[#F5F3EE] flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-[#39FF14]" />
+                          Front View Image
+                        </label>
+                        <span className="text-[9px] uppercase tracking-wider text-[#888888]">
+                          Primary Look
+                        </span>
+                      </div>
+
+                      {/* Preview & Direct Upload Area */}
+                      <div className="flex gap-3 mb-3 items-center">
+                        {form.frontImage ? (
+                          <div className="relative w-16 h-20 bg-[#0A0A0A] border border-[#333333] shrink-0 overflow-hidden">
+                            <Image
+                              src={form.frontImage}
+                              alt="Front view preview"
+                              fill
+                              sizes="64px"
+                              className="object-cover object-top"
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-16 h-20 bg-[#0A0A0A] border border-dashed border-[#444444] flex items-center justify-center shrink-0 text-[#666666]">
+                            <ImageIcon className="w-5 h-5" />
+                          </div>
+                        )}
+
+                        <div className="flex-1 space-y-1.5">
+                          <button
+                            type="button"
+                            onClick={() => frontInputRef.current?.click()}
+                            disabled={isUploadingFront}
+                            className="w-full flex items-center justify-center gap-2 bg-[#222222] hover:bg-[#2C2C2C] border border-[#444444] hover:border-[#39FF14] text-[#F5F3EE] px-3 py-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-all shadow-sm"
+                          >
+                            {isUploadingFront ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#39FF14]" />
+                                <span className="text-[#39FF14]">
+                                  Uploading...
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="w-3.5 h-3.5 text-[#39FF14]" />
+                                <span>Upload Image</span>
+                              </>
+                            )}
+                          </button>
+                          <input
+                            ref={frontInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleFileUpload(file, "front");
+                            }}
+                          />
+                          <p className="text-[10px] text-[#777777]">
+                            Click button to choose from computer
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* URL input */}
+                      <div>
+                        <label className="block text-[10px] text-[#777777] uppercase tracking-wider mb-1">
+                          Image URL / Path
+                        </label>
+                        <input
+                          type="text"
+                          value={form.frontImage}
+                          onChange={(e) =>
+                            setForm({ ...form, frontImage: e.target.value })
+                          }
+                          placeholder="/images/products/..."
+                          className="w-full bg-[#0A0A0A] border border-[#2D2D2D] p-2 text-[#CCCCCC] font-mono text-[10px] focus:outline-none focus:border-[#39FF14]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* BACK VIEW IMAGE UPLOAD */}
+                  <div className="bg-[#121212] border border-[#2A2A2A] p-4 flex flex-col justify-between rounded-none">
+                    <div>
+                      <div className="flex items-center justify-between mb-2.5">
+                        <label className="text-[11px] uppercase tracking-wider font-bold text-[#F5F3EE] flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-[#777777]" />
+                          Back View Image
+                        </label>
+                        <span className="text-[9px] uppercase tracking-wider text-[#888888]">
+                          Reverse Angle
+                        </span>
+                      </div>
+
+                      {/* Preview & Direct Upload Area */}
+                      <div className="flex gap-3 mb-3 items-center">
+                        {form.backImage ? (
+                          <div className="relative w-16 h-20 bg-[#0A0A0A] border border-[#333333] shrink-0 overflow-hidden">
+                            <Image
+                              src={form.backImage}
+                              alt="Back view preview"
+                              fill
+                              sizes="64px"
+                              className="object-cover object-top"
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-16 h-20 bg-[#0A0A0A] border border-dashed border-[#444444] flex items-center justify-center shrink-0 text-[#666666]">
+                            <ImageIcon className="w-5 h-5" />
+                          </div>
+                        )}
+
+                        <div className="flex-1 space-y-1.5">
+                          <button
+                            type="button"
+                            onClick={() => backInputRef.current?.click()}
+                            disabled={isUploadingBack}
+                            className="w-full flex items-center justify-center gap-2 bg-[#222222] hover:bg-[#2C2C2C] border border-[#444444] hover:border-[#39FF14] text-[#F5F3EE] px-3 py-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-all shadow-sm"
+                          >
+                            {isUploadingBack ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#39FF14]" />
+                                <span className="text-[#39FF14]">
+                                  Uploading...
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="w-3.5 h-3.5 text-[#39FF14]" />
+                                <span>Upload Image</span>
+                              </>
+                            )}
+                          </button>
+                          <input
+                            ref={backInputRef}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleFileUpload(file, "back");
+                            }}
+                          />
+                          <p className="text-[10px] text-[#777777]">
+                            Click button to choose from computer
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* URL input */}
+                      <div>
+                        <label className="block text-[10px] text-[#777777] uppercase tracking-wider mb-1">
+                          Image URL / Path
+                        </label>
+                        <input
+                          type="text"
+                          value={form.backImage}
+                          onChange={(e) =>
+                            setForm({ ...form, backImage: e.target.value })
+                          }
+                          placeholder="/images/products/..."
+                          className="w-full bg-[#0A0A0A] border border-[#2D2D2D] p-2 text-[#CCCCCC] font-mono text-[10px] focus:outline-none focus:border-[#39FF14]"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -385,9 +658,12 @@ export default function AdminProductsPage() {
                   onChange={(e) =>
                     setForm({ ...form, inShowroom: e.target.checked })
                   }
-                  className="accent-[#39FF14]"
+                  className="accent-[#39FF14] cursor-pointer"
                 />
-                <label htmlFor="showroomCheck" className="text-xs text-[#CCCCCC]">
+                <label
+                  htmlFor="showroomCheck"
+                  className="text-xs text-[#CCCCCC] cursor-pointer"
+                >
                   Feature in Homepage Interactive Mannequin Showroom
                 </label>
               </div>
@@ -396,16 +672,20 @@ export default function AdminProductsPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs uppercase tracking-wider text-[#888888] hover:text-[#F5F3EE]"
+                  className="px-4 py-2 text-xs uppercase tracking-wider text-[#888888] hover:text-[#F5F3EE] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-[#39FF14] text-[#111111] px-6 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-[#32e012]"
+                  className="bg-[#39FF14] text-[#111111] px-6 py-2.5 text-xs font-bold uppercase tracking-wider hover:bg-[#32e012] cursor-pointer transition-colors shadow-lg shadow-[#39FF14]/15"
                 >
-                  {isSubmitting ? "SAVING..." : "CREATE SILHOUETTE"}
+                  {isSubmitting
+                    ? "SAVING..."
+                    : editingProductId
+                    ? "UPDATE SILHOUETTE"
+                    : "CREATE SILHOUETTE"}
                 </button>
               </div>
             </form>
