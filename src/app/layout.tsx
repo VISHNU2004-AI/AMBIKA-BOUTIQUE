@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Cormorant_Garamond, Inter } from "next/font/google";
+import "./globals.css";
+import { CartWishlistProvider } from "@/context/CartWishlistContext";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import CartDrawer from "@/components/CartDrawer";
+import ToastNotification from "@/components/ToastNotification";
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  title: "ENDI — Women's Minimalist Luxury & Contemporary Couture",
+  description:
+    "Experience the ENDI interactive showroom. Hand-embroidered Chanderi silks, fluid tailoring, and contemporary silhouettes crafted by master artisans.",
+  keywords: [
+    "ENDI",
+    "ENDI Clothing",
+    "Luxury Women Fashion",
+    "Chanderi Silk Kurta",
+    "Contemporary Co-ords",
+    "Anarkali Gowns",
+    "Indian High Fashion",
+    "Minimalist Fashion Showroom",
+  ],
+  openGraph: {
+    title: "ENDI — Women's Minimalist Luxury & Contemporary Couture",
+    description:
+      "Interactive mannequin showroom presenting modern silhouettes, handloom Chanderi silks, and luxury atelier designs.",
+    url: "https://endi.fashion",
+    siteName: "ENDI Clothing",
+    images: [
+      {
+        url: "/images/branding/campaign-banner.jpg",
+        width: 1600,
+        height: 900,
+        alt: "ENDI Atelier Campaign",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${inter.variable} h-full antialiased selection:bg-[#39FF14] selection:text-[#111111]`}
+    >
+      <body className="min-h-full flex flex-col bg-[#F5F3EE] text-[#111111]">
+        <CartWishlistProvider>
+          <Suspense fallback={<div className="h-20 bg-[#F5F3EE]" />}>
+            <Header />
+          </Suspense>
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <CartDrawer />
+          <ToastNotification />
+        </CartWishlistProvider>
+      </body>
+    </html>
+  );
+}
