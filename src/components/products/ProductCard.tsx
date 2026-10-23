@@ -91,7 +91,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     >
       {/* Image Container */}
       <div className="relative aspect-[3/4] w-full bg-[#EAE7E0] overflow-hidden border border-[#D6D2CA] group-hover:border-[#111111] transition-colors">
-        <Link href={`/products/${product.slug}`} className="block w-full h-full">
+        <Link href={`/products/${product.slug}`} className="relative block w-full h-full">
           <Image
             src={displayImage}
             alt={product.name}

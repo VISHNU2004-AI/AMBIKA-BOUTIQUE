@@ -174,6 +174,7 @@ export default function ProductDetailClient({
                   src={img.url}
                   alt={img.alt || product.name}
                   fill
+                  sizes="80px"
                   className="object-cover object-top"
                 />
                 {img.isFront && (
@@ -201,6 +202,7 @@ export default function ProductDetailClient({
               alt={product.name}
               fill
               priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-contain object-bottom transition-all duration-300"
             />
 

@@ -172,6 +172,7 @@ export default function AdminProductsPage() {
                               src={frontImg}
                               alt={p.name}
                               fill
+                              sizes="48px"
                               className="object-cover object-top"
                             />
                           </div>

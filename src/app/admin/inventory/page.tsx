@@ -186,6 +186,7 @@ export default function AdminInventoryPage() {
                             src={v.product.images[0].url}
                             alt={v.product.name}
                             fill
+                            sizes="40px"
                             className="object-cover object-top"
                           />
                         </div>

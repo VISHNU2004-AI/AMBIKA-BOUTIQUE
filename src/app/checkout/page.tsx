@@ -531,6 +531,7 @@ export default function CheckoutPage() {
                       src={item.productImage}
                       alt={item.productName}
                       fill
+                      sizes="64px"
                       className="object-cover object-top"
                     />
                   </div>

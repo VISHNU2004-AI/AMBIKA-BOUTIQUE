@@ -244,6 +244,7 @@ export default function InteractiveShowroom({
                   }
                   alt="Previous mannequin look"
                   fill
+                  sizes="(max-width: 1024px) 200px, 260px"
                   className="object-contain object-bottom drop-shadow-sm filter grayscale-[30%]"
                 />
               </div>
@@ -290,6 +291,7 @@ export default function InteractiveShowroom({
                   alt={`${activeProduct.name} - ${viewAngle} View on Mannequin`}
                   fill
                   priority
+                  sizes="(max-width: 640px) 340px, (max-width: 1024px) 440px, 500px"
                   className={`object-contain object-bottom transition-opacity duration-300 ${
                     isTransitioning ? "opacity-40" : "opacity-100"
                   } drop-shadow-md`}
@@ -345,6 +347,7 @@ export default function InteractiveShowroom({
                   }
                   alt="Next mannequin look"
                   fill
+                  sizes="(max-width: 1024px) 200px, 260px"
                   className="object-contain object-bottom drop-shadow-sm filter grayscale-[30%]"
                 />
               </div>

@@ -19,6 +19,7 @@ export default function AboutPage() {
           alt="ENDI Atelier Craft"
           fill
           priority
+          sizes="100vw"
           className="object-cover opacity-60"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-end">
@@ -60,6 +61,7 @@ export default function AboutPage() {
                 src="/images/products/lilac-chanderi-front.jpg"
                 alt="Chanderi Handloom Craft"
                 fill
+                sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover object-top"
               />
             </div>

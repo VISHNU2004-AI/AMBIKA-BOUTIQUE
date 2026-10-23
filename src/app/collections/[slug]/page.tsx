@@ -47,6 +47,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           alt={collection.name}
           fill
           priority
+          sizes="100vw"
           className="object-cover opacity-75"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-end">

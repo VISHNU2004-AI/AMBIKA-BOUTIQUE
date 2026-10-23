@@ -1,6 +1,7 @@
 import React from "react";
 import prisma from "@/lib/prisma";
 import ProductCard from "@/components/products/ProductCard";
+import ShopFilterBar from "@/components/shop/ShopFilterBar";
 import Link from "next/link";
 import { Filter, SlidersHorizontal, X } from "lucide-react";
 interface ShopPageProps {
@@ -166,49 +167,12 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
         {/* Filter / Sort Selects */}
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          {/* Price Filter dropdown */}
-          <form method="GET" action="/shop" className="flex items-center gap-2">
-            {categorySlug && (
-              <input type="hidden" name="category" value={categorySlug} />
-            )}
-            {search && <input type="hidden" name="search" value={search} />}
-
-            <select
-              name="price"
-              defaultValue={priceRange || ""}
-              // @ts-expect-error form submission on change
-              onChange="this.form.submit()"
-              className="bg-white border border-[#D6D2CA] px-3 py-1.5 text-xs text-[#111111] focus:outline-none"
-            >
-              <option value="">All Prices</option>
-              <option value="under-5000">Under ₹5,000</option>
-              <option value="5000-10000">₹5,000 - ₹10,000</option>
-              <option value="above-10000">Above ₹10,000</option>
-            </select>
-
-            {/* Sort Select */}
-            <select
-              name="sort"
-              defaultValue={sort}
-              // @ts-expect-error form submission on change
-              onChange="this.form.submit()"
-              className="bg-white border border-[#D6D2CA] px-3 py-1.5 text-xs text-[#111111] focus:outline-none"
-            >
-              <option value="featured">Sort: Featured</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="newest">Sort: Newest</option>
-            </select>
-
-            <noscript>
-              <button
-                type="submit"
-                className="bg-[#111111] text-white px-3 py-1.5 text-xs"
-              >
-                Apply
-              </button>
-            </noscript>
-          </form>
+          <ShopFilterBar
+            currentCategory={categorySlug}
+            currentPrice={priceRange}
+            currentSort={sort}
+            currentSearch={search}
+          />
 
           {/* Clear Active Filters */}
           {hasActiveFilters && (

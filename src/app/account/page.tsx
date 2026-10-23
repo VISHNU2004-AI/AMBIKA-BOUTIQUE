@@ -459,6 +459,7 @@ function AccountPageContent() {
                                   src={item.productImage}
                                   alt={item.productName}
                                   fill
+                                  sizes="56px"
                                   className="object-cover object-top"
                                 />
                               </div>
@@ -541,6 +542,7 @@ function AccountPageContent() {
                           src={p.images[0]?.url || "/images/products/lilac-chanderi-front.jpg"}
                           alt={p.name}
                           fill
+                          sizes="(max-width: 768px) 50vw, 25vw"
                           className="object-cover object-top"
                         />
                         <button

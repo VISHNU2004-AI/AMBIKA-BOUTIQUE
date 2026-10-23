@@ -300,6 +300,7 @@ export default function ShowroomManagerPage() {
                         src={frontImg}
                         alt="Front view"
                         fill
+                        sizes="48px"
                         className="object-cover object-top"
                       />
                     </div>
@@ -312,6 +313,7 @@ export default function ShowroomManagerPage() {
                         src={backImg}
                         alt="Back view"
                         fill
+                        sizes="48px"
                         className="object-cover object-top"
                       />
                     </div>

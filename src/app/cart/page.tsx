@@ -157,6 +157,7 @@ export default function CartPage() {
                   src={item.productImage}
                   alt={item.productName}
                   fill
+                  sizes="112px"
                   className="object-cover object-top hover:scale-105 transition-transform"
                 />
               </NextLink>
