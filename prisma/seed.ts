@@ -26,7 +26,7 @@ async function main() {
       email: "admin@endi.fashion",
       name: "ENDI Creative Director",
       phone: "+91 98200 12345",
-      passwordHash: "endi2026",
+      passwordHash: "Vishnu2004",
       role: "ADMIN",
     },
   });

@@ -36,7 +36,7 @@ export default function AdminLayout({
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput === "endi2026" || pinInput === "admin") {
+    if (pinInput === "Vishnu2004") {
       sessionStorage.setItem("endi_admin_auth", "true");
       setIsAuthenticated(true);
       setErrorMsg("");
@@ -88,15 +88,10 @@ export default function AdminLayout({
 
             <button
               type="submit"
-              className="w-full bg-[#39FF14] text-[#111111] py-3.5 text-xs tracking-[0.2em] uppercase font-bold hover:bg-[#32e012] transition-colors"
+              className="w-full bg-[#39FF14] text-[#111111] py-3.5 text-xs tracking-[0.2em] uppercase font-bold hover:bg-[#32e012] transition-colors cursor-pointer"
             >
               AUTHORIZE ACCESS
             </button>
-
-            <div className="bg-[#222222] p-3 text-[11px] text-[#777777] border border-[#333333] text-center">
-              <span>Demo Passkey: </span>
-              <code className="text-[#39FF14] font-bold">endi2026</code>
-            </div>
           </form>
 
           <div className="mt-8 pt-6 border-t border-[#333333] text-center">

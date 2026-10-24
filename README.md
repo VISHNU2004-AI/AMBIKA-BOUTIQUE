@@ -61,7 +61,7 @@
   - `/privacy` & `/terms`: Client privacy charter and service terms.
 
 ### 3. Boutique Administration Suite (`/admin`)
-- **Protected Access**: Protected by staff security PIN (`endi2026`).
+- **Protected Access**: Protected by staff security PIN (`Vishnu2004`).
 - **Overview Dashboard (`/admin`)**: Real database revenue, orders count, catalogue totals, low-stock warnings, and recent transaction ledger.
 - **Showroom Studio (`/admin/showroom`)**:
   - Reorder mannequin sequence with up/down controls.
@@ -111,7 +111,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### 5. Accessing the Admin Dashboard
 Navigate to [http://localhost:3000/admin](http://localhost:3000/admin) and enter the security PIN:
 ```text
-endi2026
+Vishnu2004
 ```
 
 ---
