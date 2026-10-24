@@ -16,6 +16,9 @@ import {
   ChevronDown,
   ChevronUp,
   ArrowRight,
+  Maximize2,
+  ZoomIn,
+  X,
 } from "lucide-react";
 import { useCartWishlist } from "@/context/CartWishlistContext";
 import ProductCard from "./ProductCard";
@@ -69,6 +72,7 @@ export default function ProductDetailClient({
   );
   const [quantity, setQuantity] = useState(1);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [activeAccordion, setActiveAccordion] = useState<
     "fabric" | "silhouette" | "shipping" | null
   >("fabric");
@@ -177,7 +181,7 @@ export default function ProductDetailClient({
                   alt={img.alt || product.name}
                   fill
                   sizes="80px"
-                  className="object-cover object-top"
+                  className="object-contain object-center p-0.5"
                 />
                 {img.isFront && (
                   <span className="absolute bottom-1 left-1 bg-[#111111] text-[#F5F3EE] text-[8px] font-bold px-1 uppercase">
@@ -193,8 +197,11 @@ export default function ProductDetailClient({
             ))}
           </div>
 
-          {/* Primary Viewport Image */}
-          <div className="relative aspect-[3/4] flex-1 w-full max-h-[82vh] bg-[#EAE7E0] border border-[#D6D2CA] overflow-hidden group shadow-xs">
+          {/* Primary Viewport Image: 100% Uncropped Full Size */}
+          <div 
+            onClick={() => setIsLightboxOpen(true)}
+            className="relative aspect-[3/4] flex-1 w-full bg-[#EAE7E0] border border-[#D6D2CA] overflow-hidden group shadow-xs cursor-zoom-in"
+          >
             <Image
               src={
                 product.images[activeImageIndex]?.url ||
@@ -205,11 +212,11 @@ export default function ProductDetailClient({
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+              className="object-contain object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
             />
 
             {/* Front / Back Toggle Buttons on Image */}
-            <div className="absolute top-4 left-4 flex gap-2 z-10">
+            <div className="absolute top-4 left-4 flex gap-2 z-10" onClick={(e) => e.stopPropagation()}>
               {product.images.find((img) => img.isFront) && (
                 <button
                   onClick={() => {
@@ -242,20 +249,36 @@ export default function ProductDetailClient({
               )}
             </div>
 
-            {/* Wishlist Icon */}
-            <button
-              onClick={() => toggleWishlist(product.id)}
-              className={`absolute top-4 right-4 p-3 rounded-full border transition-all z-10 shadow-xs ${
-                inWishlist
-                  ? "bg-[#111111] text-[#39FF14] border-[#111111]"
-                  : "bg-[#F5F3EE]/90 text-[#111111] border-[#D6D2CA] hover:border-[#111111]"
-              }`}
-              aria-label="Wishlist toggle"
-            >
-              <Heart
-                className={`w-4 h-4 ${inWishlist ? "fill-[#39FF14]" : ""}`}
-              />
-            </button>
+            {/* Image Header Controls: Fullscreen Zoom & Wishlist */}
+            <div className="absolute top-4 right-4 flex items-center gap-2 z-10" onClick={(e) => e.stopPropagation()}>
+              <button
+                onClick={() => setIsLightboxOpen(true)}
+                className="p-2.5 rounded-full bg-[#F5F3EE]/90 hover:bg-[#111111] text-[#111111] hover:text-[#F5F3EE] border border-[#D6D2CA] hover:border-[#111111] transition-all shadow-xs"
+                title="View Full Resolution Uncropped"
+                aria-label="View Full Resolution"
+              >
+                <Maximize2 className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => toggleWishlist(product.id)}
+                className={`p-2.5 rounded-full border transition-all shadow-xs ${
+                  inWishlist
+                    ? "bg-[#111111] text-[#39FF14] border-[#111111]"
+                    : "bg-[#F5F3EE]/90 text-[#111111] border-[#D6D2CA] hover:border-[#111111]"
+                }`}
+                aria-label="Wishlist toggle"
+              >
+                <Heart
+                  className={`w-4 h-4 ${inWishlist ? "fill-[#39FF14]" : ""}`}
+                />
+              </button>
+            </div>
+
+            {/* Bottom Fullscreen Hint Badge */}
+            <div className="absolute bottom-3 right-3 pointer-events-none z-10 hidden sm:flex items-center gap-1.5 bg-[#111111]/75 backdrop-blur-xs text-[#F5F3EE] px-2.5 py-1 text-[9px] tracking-widest uppercase font-medium shadow-xs">
+              <ZoomIn className="w-3 h-3 text-[#39FF14]" />
+              <span>FULL SIZE PREVIEW</span>
+            </div>
           </div>
         </div>
 
@@ -645,6 +668,48 @@ export default function ProductDetailClient({
             >
               GOT IT, RETURN TO PIECE
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Full-Screen High-Resolution Lightbox Modal */}
+      {isLightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#111111]/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          onClick={() => setIsLightboxOpen(false)}
+        >
+          <div
+            className="relative max-w-4xl w-full h-[88vh] flex flex-col items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setIsLightboxOpen(false)}
+              className="absolute top-2 right-2 sm:-top-3 sm:-right-3 z-20 bg-white/10 hover:bg-white text-white hover:text-black p-2.5 rounded-full transition-all shadow-lg"
+              aria-label="Close Fullscreen View"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="relative w-full h-full">
+              <Image
+                src={
+                  product.images[activeImageIndex]?.url ||
+                  product.images[0]?.url ||
+                  "/images/products/lilac-chanderi-front.jpg"
+                }
+                alt={product.name}
+                fill
+                priority
+                sizes="100vw"
+                className="object-contain object-center"
+              />
+            </div>
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-[#111111]/85 border border-[#333333] px-4 py-2 text-center text-xs text-[#F5F3EE] rounded-full backdrop-blur-xs flex items-center gap-2 shadow-lg">
+              <span className="font-serif tracking-wider">{product.name}</span>
+              <span className="text-[#888888]">•</span>
+              <span className="text-[#39FF14] text-[10px] tracking-widest uppercase font-bold">
+                100% UNCROPPED FULL RESOLUTION
+              </span>
+            </div>
           </div>
         </div>
       )}
