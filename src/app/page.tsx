@@ -71,6 +71,16 @@ export default async function HomePage() {
     },
   });
 
+  // Fetch categories
+  const categories = await prisma.category.findMany({
+    orderBy: { displayOrder: "asc" },
+    include: {
+      _count: {
+        select: { products: { where: { isPublished: true } } },
+      },
+    },
+  });
+
   return (
     <div className="bg-[#F5F3EE] min-h-screen">
       {/* 1. HERO: Interactive Boutique Mannequin Showroom */}
@@ -146,7 +156,75 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. Curated Collections Showcase */}
+      {/* 3. Shop by Category (Atelier Silhouettes) */}
+      <section className="py-20 px-4 sm:px-8 max-w-[1600px] mx-auto border-b border-[#D6D2CA]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+          <div>
+            <span className="text-[10px] tracking-[0.3em] uppercase text-[#777777] block mb-2 font-bold">
+              ATELIER ARCHIVE
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-normal text-[#111111]">
+              Shop by Category
+            </h2>
+          </div>
+          <Link
+            href="/shop"
+            className="text-xs tracking-[0.2em] uppercase font-semibold text-[#111111] hover:underline flex items-center gap-1.5"
+          >
+            <span>VIEW ALL SILHOUETTES</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {categories.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/shop?category=${cat.slug}`}
+              className="group border border-[#D6D2CA] bg-[#EAE7E0]/40 overflow-hidden flex flex-col justify-between transition-all hover:border-[#111111] hover:shadow-lg"
+            >
+              <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EAE7E0]">
+                <Image
+                  src={cat.image || "/images/products/lilac-chanderi-front.jpg"}
+                  alt={cat.name}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5">
+                  <span className="text-[10px] tracking-[0.25em] uppercase font-bold text-[#39FF14] flex items-center gap-1.5">
+                    <span>EXPLORE SILHOUETTES</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-5 flex flex-col justify-between flex-1 bg-white">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <h3 className="font-serif text-xl font-normal text-[#111111] group-hover:text-black">
+                      {cat.name}
+                    </h3>
+                    <span className="text-[9px] tracking-wider uppercase font-semibold text-[#666666] bg-[#F5F3EE] px-2 py-0.5 border border-[#D6D2CA]">
+                      {cat._count.products} PIECES
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#666666] line-clamp-2 mt-1.5 font-light leading-relaxed">
+                    {cat.description}
+                  </p>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-[#F0ECE1] flex items-center justify-between text-[11px] tracking-wider uppercase font-semibold text-[#111111]">
+                  <span>DISCOVER</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#111111] group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Curated Collections Showcase */}
       <section className="py-20 px-4 sm:px-8 max-w-[1600px] mx-auto border-b border-[#D6D2CA]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
           <div>

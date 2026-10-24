@@ -56,6 +56,7 @@ export async function PUT(
         isFeatured: body.isFeatured,
         inShowroom: body.inShowroom,
         showroomOrder: body.showroomOrder !== undefined ? parseInt(body.showroomOrder, 10) : undefined,
+        categoryId: body.categoryId !== undefined ? (body.categoryId || null) : undefined,
       },
     });
 

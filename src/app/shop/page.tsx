@@ -123,10 +123,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-[#111111] tracking-wide">
-              {search ? `Search Results for "${search}"` : "The Complete Wardrobe"}
+              {search
+                ? `Search Results for "${search}"`
+                : categories.find((c) => c.slug === categorySlug)?.name ||
+                  "The Complete Wardrobe"}
             </h1>
             <p className="text-xs sm:text-sm text-[#666666] mt-2 font-light max-w-xl">
-              Artisanal silk sets, tailored co-ords, and sculpted statement blouses crafted by master Indian ateliers.
+              {categories.find((c) => c.slug === categorySlug)?.description ||
+                "Artisanal silk sets, tailored co-ords, and sculpted statement blouses crafted by master Indian ateliers."}
             </p>
           </div>
 

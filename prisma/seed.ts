@@ -56,31 +56,44 @@ async function main() {
     },
   });
 
-  // 2. Categories
-  const catEthnic = await prisma.category.create({
+  // 2. Categories requested by user
+  const catBlouse = await prisma.category.create({
     data: {
-      name: "Ethnic Couture",
-      slug: "ethnic-couture",
-      description: "Chanderi silks, zardozi embroidery, and timeless silhouettes.",
+      name: "Blouse",
+      slug: "blouse",
+      description: "Structured raw silk blouses, liquid satin wrap tops, and artisanal statement cholis.",
+      image: "/images/products/magenta-crop-front.jpg",
       displayOrder: 1,
     },
   });
 
-  const catContemporary = await prisma.category.create({
+  const catSuitKurti = await prisma.category.create({
     data: {
-      name: "Contemporary Co-ords",
-      slug: "contemporary-coords",
-      description: "Fluid tailoring, modern proportions, and architectural cuts.",
+      name: "Suit & Kurti Sets",
+      slug: "suit-kurti-sets",
+      description: "Handloom Chanderi silk kurtas, tailored dhoti salwars, and delicate zardozi sets.",
+      image: "/images/products/lilac-chanderi-front.jpg",
       displayOrder: 2,
     },
   });
 
-  const catBlouses = await prisma.category.create({
+  const catLehengaCouture = await prisma.category.create({
     data: {
-      name: "Atelier Tops & Blouses",
-      slug: "atelier-tops",
-      description: "Lustrous satins, sheer organza sleeves, and statement silhouettes.",
+      name: "Lehenga & Couture",
+      slug: "lehenga-couture",
+      description: "Grand 32-kali kalidar anarkalis, bridal lehengas, and heirloom hand-embroidered ensembles.",
+      image: "/images/products/emerald-anarkali-front.jpg",
       displayOrder: 3,
+    },
+  });
+
+  const catIndoWestern = await prisma.category.create({
+    data: {
+      name: "Indo-Western & Gowns",
+      slug: "indo-western-gowns",
+      description: "Asymmetric raw silk co-ords, fluid evening gowns, and contemporary fusion silhouettes.",
+      image: "/images/products/ivory-coord-front.jpg",
+      displayOrder: 4,
     },
   });
 
@@ -125,7 +138,7 @@ async function main() {
       isFeatured: true,
       inShowroom: true,
       showroomOrder: 1,
-      categoryId: catEthnic.id,
+      categoryId: catSuitKurti.id,
       collectionId: colSummerAtelier.id,
       frontImage: "/images/products/lilac-chanderi-front.jpg",
       backImage: "/images/products/lilac-chanderi-back.jpg",
@@ -155,7 +168,7 @@ async function main() {
       isFeatured: true,
       inShowroom: true,
       showroomOrder: 2,
-      categoryId: catEthnic.id,
+      categoryId: catSuitKurti.id,
       collectionId: colSummerAtelier.id,
       frontImage: "/images/products/blush-salwar-front.jpg",
       backImage: "/images/products/blush-salwar-back.jpg",
@@ -185,7 +198,7 @@ async function main() {
       isFeatured: true,
       inShowroom: true,
       showroomOrder: 3,
-      categoryId: catBlouses.id,
+      categoryId: catBlouse.id,
       collectionId: colFestiveOccasion.id,
       frontImage: "/images/products/magenta-crop-front.jpg",
       backImage: "/images/products/magenta-crop-back.jpg",
@@ -215,7 +228,7 @@ async function main() {
       isFeatured: true,
       inShowroom: true,
       showroomOrder: 4,
-      categoryId: catBlouses.id,
+      categoryId: catBlouse.id,
       collectionId: colSummerAtelier.id,
       frontImage: "/images/products/navy-wrap-front.jpg",
       backImage: "/images/products/navy-wrap-back.jpg",
@@ -245,7 +258,7 @@ async function main() {
       isFeatured: true,
       inShowroom: true,
       showroomOrder: 5,
-      categoryId: catEthnic.id,
+      categoryId: catLehengaCouture.id,
       collectionId: colFestiveOccasion.id,
       frontImage: "/images/products/emerald-anarkali-front.jpg",
       backImage: "/images/products/emerald-anarkali-back.jpg",
@@ -275,7 +288,7 @@ async function main() {
       isFeatured: true,
       inShowroom: true,
       showroomOrder: 6,
-      categoryId: catContemporary.id,
+      categoryId: catIndoWestern.id,
       collectionId: colSummerAtelier.id,
       frontImage: "/images/products/ivory-coord-front.jpg",
       backImage: "/images/products/ivory-coord-back.jpg",

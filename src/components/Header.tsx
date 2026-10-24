@@ -47,17 +47,56 @@ export default function Header() {
                 <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-[#111111]" />
               )}
             </Link>
-            <Link
-              href="/shop"
-              className={`hover:text-[#111111] transition-colors relative py-1 ${
-                pathname === "/shop" ? "text-[#111111] font-semibold" : "text-[#555555]"
-              }`}
-            >
-              SHOP ALL
-              {pathname === "/shop" && (
-                <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-[#111111]" />
-              )}
-            </Link>
+            <div className="relative group py-1">
+              <Link
+                href="/shop"
+                className={`hover:text-[#111111] transition-colors relative py-1 flex items-center gap-1 ${
+                  pathname === "/shop" ? "text-[#111111] font-semibold" : "text-[#555555]"
+                }`}
+              >
+                <span>SHOP ALL</span>
+                {pathname === "/shop" && (
+                  <span className="absolute bottom-0 left-0 w-full h-[1.5px] bg-[#111111]" />
+                )}
+              </Link>
+              {/* Category Dropdown */}
+              <div className="absolute top-full left-0 w-64 bg-[#F5F3EE] border border-[#D6D2CA] shadow-2xl py-3 px-4 hidden group-hover:flex flex-col gap-2 z-50 animate-in fade-in slide-in-from-top-1 duration-200">
+                <span className="text-[9px] tracking-[0.3em] uppercase text-[#888888] font-bold pb-1 border-b border-[#D6D2CA]">
+                  CURATED CATEGORIES
+                </span>
+                <Link
+                  href="/shop?category=blouse"
+                  className="text-[11px] tracking-wider uppercase text-[#555555] hover:text-[#111111] hover:translate-x-1 transition-all"
+                >
+                  Blouse
+                </Link>
+                <Link
+                  href="/shop?category=suit-kurti-sets"
+                  className="text-[11px] tracking-wider uppercase text-[#555555] hover:text-[#111111] hover:translate-x-1 transition-all"
+                >
+                  Suit & Kurti Sets
+                </Link>
+                <Link
+                  href="/shop?category=lehenga-couture"
+                  className="text-[11px] tracking-wider uppercase text-[#555555] hover:text-[#111111] hover:translate-x-1 transition-all"
+                >
+                  Lehenga & Couture
+                </Link>
+                <Link
+                  href="/shop?category=indo-western-gowns"
+                  className="text-[11px] tracking-wider uppercase text-[#555555] hover:text-[#111111] hover:translate-x-1 transition-all"
+                >
+                  Indo-Western & Gowns
+                </Link>
+                <Link
+                  href="/shop"
+                  className="text-[10px] tracking-widest uppercase font-bold text-[#111111] pt-2 border-t border-[#D6D2CA] flex items-center justify-between"
+                >
+                  <span>VIEW ALL PIECES</span>
+                  <ArrowRight className="w-3 h-3 text-[#39FF14]" />
+                </Link>
+              </div>
+            </div>
             <Link
               href="/collections/summer-autumn-2026"
               className={`hover:text-[#111111] transition-colors relative py-1 ${
@@ -234,13 +273,45 @@ export default function Header() {
                   <span>SHOWROOM</span>
                   <span className="w-2 h-2 rounded-full bg-[#39FF14]" />
                 </Link>
-                <Link
-                  href="/shop"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-[#777777] transition-colors"
-                >
-                  SHOP ALL
-                </Link>
+                <div>
+                  <Link
+                    href="/shop"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="hover:text-[#777777] transition-colors block"
+                  >
+                    SHOP ALL
+                  </Link>
+                  <div className="pl-4 pt-2 pb-1 flex flex-col gap-2 border-l border-[#D6D2CA] mt-2 text-xs text-[#666666]">
+                    <Link
+                      href="/shop?category=blouse"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="hover:text-[#111111]"
+                    >
+                      Blouse
+                    </Link>
+                    <Link
+                      href="/shop?category=suit-kurti-sets"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="hover:text-[#111111]"
+                    >
+                      Suit & Kurti Sets
+                    </Link>
+                    <Link
+                      href="/shop?category=lehenga-couture"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="hover:text-[#111111]"
+                    >
+                      Lehenga & Couture
+                    </Link>
+                    <Link
+                      href="/shop?category=indo-western-gowns"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="hover:text-[#111111]"
+                    >
+                      Indo-Western & Gowns
+                    </Link>
+                  </div>
+                </div>
                 <Link
                   href="/collections/summer-autumn-2026"
                   onClick={() => setMobileMenuOpen(false)}

@@ -29,7 +29,7 @@ interface ProductRow {
   inShowroom: boolean;
   images: { url: string; isFront: boolean; isBack: boolean }[];
   variants: { id: string; size: string; stock: number }[];
-  category?: { name: string } | null;
+  category?: { id: string; name: string; slug: string } | null;
 }
 
 const initialFormState = {
@@ -40,6 +40,7 @@ const initialFormState = {
   fabricCare: "",
   basePrice: "",
   salePrice: "",
+  categoryId: "",
   frontImage: "/images/products/lilac-chanderi-front.jpg",
   backImage: "/images/products/lilac-chanderi-back.jpg",
   color: "Atelier Rose",
@@ -48,6 +49,9 @@ const initialFormState = {
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<ProductRow[]>([]);
+  const [categories, setCategories] = useState<
+    { id: string; name: string; slug: string }[]
+  >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -64,12 +68,19 @@ export default function AdminProductsPage() {
   // New / Edit product form state
   const [form, setForm] = useState(initialFormState);
 
-  const loadProducts = async () => {
+  const loadData = async () => {
     try {
-      const res = await fetch("/api/products");
-      const data = await res.json();
-      if (data.success) {
-        setProducts(data.products);
+      const [resProd, resCat] = await Promise.all([
+        fetch("/api/products"),
+        fetch("/api/categories"),
+      ]);
+      const dataProd = await resProd.json();
+      const dataCat = await resCat.json();
+      if (dataProd.success) {
+        setProducts(dataProd.products);
+      }
+      if (dataCat.success) {
+        setCategories(dataCat.categories);
       }
     } catch (e) {
       console.error(e);
@@ -79,7 +90,7 @@ export default function AdminProductsPage() {
   };
 
   useEffect(() => {
-    loadProducts();
+    loadData();
   }, []);
 
   const handleFileUpload = async (file: File, type: "front" | "back") => {
@@ -134,6 +145,7 @@ export default function AdminProductsPage() {
       fabricCare: p.fabricCare || "",
       basePrice: p.basePrice.toString(),
       salePrice: p.salePrice ? p.salePrice.toString() : "",
+      categoryId: p.category?.id || (p as any).categoryId || "",
       frontImage: front,
       backImage: back,
       color: "Atelier Silk",
@@ -162,7 +174,7 @@ export default function AdminProductsPage() {
         setIsModalOpen(false);
         setEditingProductId(null);
         setForm(initialFormState);
-        loadProducts();
+        loadData();
       } else {
         const errData = await res.json().catch(() => null);
         alert(errData?.error || "Failed to save silhouette.");
@@ -184,7 +196,7 @@ export default function AdminProductsPage() {
 
     try {
       await fetch(`/api/products/${id}`, { method: "DELETE" });
-      loadProducts();
+      loadData();
     } catch (e) {
       console.error(e);
     }
@@ -385,18 +397,41 @@ export default function AdminProductsPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#888888] mb-1">
-                  Product Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. Saffron Chanderi Silk Kurta Set"
-                  className="w-full bg-[#111111] border border-[#333333] p-3 text-[#F5F3EE] focus:outline-none focus:border-[#39FF14]"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#888888] mb-1">
+                    Product Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="e.g. Saffron Chanderi Silk Kurta Set"
+                    className="w-full bg-[#111111] border border-[#333333] p-3 text-[#F5F3EE] focus:outline-none focus:border-[#39FF14]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#888888] mb-1">
+                    Atelier Category *
+                  </label>
+                  <select
+                    required
+                    value={form.categoryId}
+                    onChange={(e) =>
+                      setForm({ ...form, categoryId: e.target.value })
+                    }
+                    className="w-full bg-[#111111] border border-[#333333] p-3 text-[#F5F3EE] focus:outline-none focus:border-[#39FF14] cursor-pointer"
+                  >
+                    <option value="">Select Category</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
