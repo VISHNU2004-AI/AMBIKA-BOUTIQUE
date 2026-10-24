@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy | ENDI Luxury Fashion",
+  title: "Privacy Policy | AMBICA Luxury Fashion",
   description: "Client data confidentiality, encryption standards, and privacy manifesto.",
 };
 
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           Client Privacy Charter
         </h1>
         <p className="text-[#666666] mt-1">
-          Effective: January 2026 • House of ENDI
+          Effective: January 2026 • House of AMBICA
         </p>
       </div>
 
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
             1. Commitment to Discretion
           </h2>
           <p>
-            House of ENDI ("we", "our", "us") holds client discretion in the highest regard. We collect only information strictly necessary to process your haute couture orders, tailor custom garments, and coordinate insured express delivery to your residence.
+            House of AMBICA ("we", "our", "us") holds client discretion in the highest regard. We collect only information strictly necessary to process your haute couture orders, tailor custom garments, and coordinate insured express delivery to your residence.
           </p>
         </section>
 
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
             4. Client Inquiries
           </h2>
           <p>
-            For inquiries regarding your stored profile data or to request complete deletion of your records, contact our Data Privacy Officer at <code className="text-[#111111]">privacy@endi.fashion</code>.
+            For inquiries regarding your stored profile data or to request complete deletion of your records, contact our Data Privacy Officer at <code className="text-[#111111]">privacy@ambica.fashion</code>.
           </p>
         </section>
       </div>

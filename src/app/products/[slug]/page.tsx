@@ -21,11 +21,11 @@ export async function generateMetadata({
   });
 
   if (!product) {
-    return { title: "Product Not Found | ENDI" };
+    return { title: "Product Not Found | AMBICA" };
   }
 
   return {
-    title: `${product.name} | ENDI Women's Luxury`,
+    title: `${product.name} | AMBICA Women's Luxury`,
     description: product.headline || product.description.slice(0, 160),
     openGraph: {
       title: product.name,

@@ -26,7 +26,7 @@ export default function Footer() {
               PRIVATE CLIENTELE
             </span>
             <h3 className="font-serif text-3xl sm:text-4xl font-normal tracking-wide text-[#111111]">
-              The ENDI Salon
+              The AMBICA Salon
             </h3>
             <p className="text-xs text-[#555555] mt-2 leading-relaxed">
               Subscribe to receive private previews of seasonal silhouettes, bespoke trunk shows, and editorial chronicles before public release.
@@ -37,7 +37,7 @@ export default function Footer() {
             {subscribed ? (
               <div className="flex items-center gap-2 text-xs font-medium text-[#111111] bg-[#F5F3EE] border border-[#D6D2CA] p-4">
                 <Check className="w-4 h-4 text-[#39FF14] bg-[#111111] rounded-full p-0.5" />
-                <span>You are now subscribed to The ENDI Salon.</span>
+                <span>You are now subscribed to The AMBICA Salon.</span>
               </div>
             ) : (
               <form onSubmit={handleSubscribe} className="flex">
@@ -68,7 +68,7 @@ export default function Footer() {
         <div className="space-y-4">
           <Link href="/" className="inline-block">
             <span className="font-serif text-2xl tracking-[0.2em] uppercase text-[#111111]">
-              ENDI
+              AMBICA
             </span>
             <span className="block text-[8px] tracking-[0.4em] uppercase text-[#777777]">
               CLOTHING
@@ -81,7 +81,7 @@ export default function Footer() {
             <p className="font-medium text-[#111111]">FLAGSHIP ATELIER:</p>
             <p>14 Kala Ghoda, Fort, Mumbai 400001</p>
             <p>Direct: +91 98200 12345</p>
-            <p>Concierge: concierge@endi.fashion</p>
+            <p>Concierge: concierge@ambica.fashion</p>
           </div>
         </div>
 
@@ -176,10 +176,10 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Column 4: House of ENDI & Portal */}
+        {/* Column 4: House of AMBICA & Portal */}
         <div>
           <h4 className="font-semibold text-xs tracking-[0.25em] uppercase text-[#111111] mb-5">
-            HOUSE OF ENDI
+            HOUSE OF AMBICA
           </h4>
           <ul className="space-y-3 text-[#555555]">
             <li>
@@ -213,7 +213,7 @@ export default function Footer() {
       {/* Bottom Legal & Payment strip */}
       <div className="border-t border-[#D6D2CA] py-6 px-4 sm:px-8 text-[11px] text-[#777777]">
         <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2026 ENDI CLOTHING ATELIER. ALL RIGHTS RESERVED.</p>
+          <p>© 2026 AMBICA CLOTHING ATELIER. ALL RIGHTS RESERVED.</p>
           <div className="flex items-center gap-4 tracking-wider uppercase text-[10px]">
             <span>UPI • PHONEPE • CARDS • NETBANKING • COD</span>
             <span className="text-[#39FF14]">●</span>

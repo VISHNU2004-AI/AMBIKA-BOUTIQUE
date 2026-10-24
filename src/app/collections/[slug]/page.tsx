@@ -53,7 +53,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-end">
           <div className="max-w-[1600px] w-full mx-auto px-4 sm:px-8 pb-12 text-white">
             <span className="text-[10px] tracking-[0.35em] uppercase text-[#39FF14] block mb-2 font-bold">
-              ENDI CAPSULE EDITION
+              AMBICA CAPSULE EDITION
             </span>
             <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-wide">
               {collection.name}

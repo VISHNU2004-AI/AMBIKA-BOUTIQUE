@@ -130,7 +130,7 @@ export default function Header() {
           <div className="text-center">
             <Link href="/" className="inline-block group">
               <h1 className="font-serif text-3xl sm:text-4xl tracking-[0.22em] uppercase text-[#111111] font-normal leading-none">
-                ENDI
+                AMBICA
               </h1>
               <p className="text-[8px] sm:text-[9px] tracking-[0.45em] uppercase text-[#555555] -mt-0.5 group-hover:text-[#111111] transition-colors">
                 CLOTHING
@@ -249,7 +249,7 @@ export default function Header() {
               <div className="flex items-center justify-between pb-6 border-b border-[#D6D2CA]">
                 <div>
                   <span className="font-serif text-2xl tracking-[0.2em] uppercase font-normal text-[#111111]">
-                    ENDI
+                    AMBICA
                   </span>
                   <span className="block text-[8px] tracking-[0.4em] uppercase text-[#777777]">
                     CLOTHING

@@ -66,9 +66,9 @@ function AccountPageContent() {
 
   const clientProfile = {
     name: "Aanya Sharma",
-    email: "client@endi.fashion",
+    email: "client@ambica.fashion",
     phone: "+91 98111 22334",
-    tier: "ENDI Atelier Connoisseur",
+    tier: "AMBICA Atelier Connoisseur",
     memberSince: "October 2025",
   };
 
@@ -102,7 +102,7 @@ function AccountPageContent() {
     async function loadOrders() {
       setIsLoading(true);
       try {
-        const res = await fetch("/api/orders?email=client@endi.fashion");
+        const res = await fetch("/api/orders?email=client@ambica.fashion");
         const data = await res.json();
         if (data.success) {
           setOrders(data.orders);
@@ -158,7 +158,7 @@ function AccountPageContent() {
         <div className="bg-white border border-[#D6D2CA] p-8 sm:p-12 max-w-md w-full shadow-lg">
           <div className="text-center mb-8">
             <span className="text-[10px] tracking-[0.3em] uppercase text-[#777777] block mb-1">
-              HOUSE OF ENDI
+              HOUSE OF AMBICA
             </span>
             <h1 className="font-serif text-3xl font-normal text-[#111111]">
               Client Access

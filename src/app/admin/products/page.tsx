@@ -214,7 +214,7 @@ export default function AdminProductsPage() {
             Garments & Silhouettes
           </h1>
           <p className="text-xs text-[#888888] mt-1">
-            Add, update, and manage pricing, inventory, and photos for all ENDI couture pieces.
+            Add, update, and manage pricing, inventory, and photos for all AMBICA couture pieces.
           </p>
         </div>
 

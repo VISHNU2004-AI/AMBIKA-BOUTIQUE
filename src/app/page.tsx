@@ -108,7 +108,7 @@ export default async function HomePage() {
             </h2>
 
             <p className="text-xs sm:text-sm text-[#555555] leading-relaxed font-light">
-              Rooted in the ancient weaving sanctuaries of Madhya Pradesh and Rajasthan, ENDI reimagines heritage Chanderi silks, raw Matka weaves, and liquid satins for the modern discerning woman.
+              Rooted in the ancient weaving sanctuaries of Madhya Pradesh and Rajasthan, AMBICA reimagines heritage Chanderi silks, raw Matka weaves, and liquid satins for the modern discerning woman.
             </p>
 
             <blockquote className="font-serif italic text-base sm:text-lg text-[#111111] border-l-2 border-[#111111] pl-4 py-1">
@@ -136,7 +136,7 @@ export default async function HomePage() {
             <div className="relative aspect-[16/9] w-full border border-[#D6D2CA] overflow-hidden group shadow-lg">
               <Image
                 src="/images/branding/campaign-banner.jpg"
-                alt="ENDI Campaign Atelier Banner"
+                alt="AMBICA Campaign Atelier Banner"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 60vw"
@@ -145,7 +145,7 @@ export default async function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
               <div className="absolute bottom-6 left-6 text-white">
                 <p className="text-[10px] tracking-[0.3em] uppercase opacity-80">
-                  PHOTOGRAPHED AT ENDI ATELIER
+                  PHOTOGRAPHED AT AMBICA ATELIER
                 </p>
                 <p className="font-serif text-xl sm:text-2xl tracking-wide">
                   The Modern Minimalist Wardrobe

@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Terms of Service | ENDI Luxury Fashion",
+  title: "Terms of Service | AMBICA Luxury Fashion",
   description: "Terms and conditions governing purchases, bespoke orders, and client service.",
 };
 
@@ -17,7 +17,7 @@ export default function TermsPage() {
           Terms & Conditions of Service
         </h1>
         <p className="text-[#666666] mt-1">
-          Effective: January 2026 • House of ENDI
+          Effective: January 2026 • House of AMBICA
         </p>
       </div>
 
@@ -27,7 +27,7 @@ export default function TermsPage() {
             1. Preamble & Scope
           </h2>
           <p>
-            By accessing the ENDI website, interacting with our digital showroom, or reserving atelier garments, you agree to comply with the terms set forth herein.
+            By accessing the AMBICA website, interacting with our digital showroom, or reserving atelier garments, you agree to comply with the terms set forth herein.
           </p>
         </section>
 
@@ -45,7 +45,7 @@ export default function TermsPage() {
             3. Pricing & Currency
           </h2>
           <p>
-            All listed prices are denominated in Indian Rupees (INR) and are inclusive of Goods & Services Tax (GST). ENDI reserves the right to adjust seasonal pricing prior to order confirmation.
+            All listed prices are denominated in Indian Rupees (INR) and are inclusive of Goods & Services Tax (GST). AMBICA reserves the right to adjust seasonal pricing prior to order confirmation.
           </p>
         </section>
 
@@ -54,7 +54,7 @@ export default function TermsPage() {
             4. Intellectual Property
           </h2>
           <p>
-            The ENDI wordmark, typography, garment designs, and editorial imagery displayed across the digital showroom are proprietary to ENDI Clothing Atelier.
+            The AMBICA wordmark, typography, garment designs, and editorial imagery displayed across the digital showroom are proprietary to AMBICA Clothing Atelier.
           </p>
         </section>
       </div>

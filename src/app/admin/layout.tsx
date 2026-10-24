@@ -28,7 +28,9 @@ export default function AdminLayout({
 
   // Check existing session
   useEffect(() => {
-    const auth = sessionStorage.getItem("endi_admin_auth");
+    const auth =
+      sessionStorage.getItem("ambica_admin_auth") ||
+      sessionStorage.getItem("endi_admin_auth");
     if (auth === "true") {
       setIsAuthenticated(true);
     }
@@ -37,7 +39,7 @@ export default function AdminLayout({
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (pinInput === "Vishnu2004") {
-      sessionStorage.setItem("endi_admin_auth", "true");
+      sessionStorage.setItem("ambica_admin_auth", "true");
       setIsAuthenticated(true);
       setErrorMsg("");
     } else {
@@ -46,6 +48,7 @@ export default function AdminLayout({
   };
 
   const handleLogout = () => {
+    sessionStorage.removeItem("ambica_admin_auth");
     sessionStorage.removeItem("endi_admin_auth");
     setIsAuthenticated(false);
   };
@@ -57,7 +60,7 @@ export default function AdminLayout({
         <div className="bg-[#1A1A1A] border border-[#333333] p-8 sm:p-10 max-w-md w-full shadow-2xl">
           <div className="text-center mb-8">
             <span className="font-serif text-3xl tracking-[0.25em] text-[#F5F3EE] uppercase block">
-              ENDI
+              AMBICA
             </span>
             <span className="text-[9px] tracking-[0.4em] uppercase text-[#39FF14] font-bold block mt-1">
               ATELIER PORTAL ACCESS
@@ -126,7 +129,7 @@ export default function AdminLayout({
             <div className="flex items-center justify-between">
               <div>
                 <span className="font-serif text-2xl tracking-[0.2em] text-[#F5F3EE] uppercase">
-                  ENDI
+                  AMBICA
                 </span>
                 <span className="block text-[8px] tracking-[0.35em] uppercase text-[#39FF14] font-bold">
                   ADMIN ATELIER

@@ -66,15 +66,20 @@ export function CartWishlistProvider({
   // Load from local storage
   useEffect(() => {
     try {
-      const storedCart = localStorage.getItem("endi_cart");
+      const storedCart =
+        localStorage.getItem("ambica_cart") || localStorage.getItem("endi_cart");
       if (storedCart) {
         setCart(JSON.parse(storedCart));
       }
-      const storedWishlist = localStorage.getItem("endi_wishlist");
+      const storedWishlist =
+        localStorage.getItem("ambica_wishlist") ||
+        localStorage.getItem("endi_wishlist");
       if (storedWishlist) {
         setWishlist(JSON.parse(storedWishlist));
       }
-      const storedCoupon = localStorage.getItem("endi_coupon");
+      const storedCoupon =
+        localStorage.getItem("ambica_coupon") ||
+        localStorage.getItem("endi_coupon");
       if (storedCoupon) {
         setAppliedCoupon(JSON.parse(storedCoupon));
       }
@@ -86,7 +91,7 @@ export function CartWishlistProvider({
   // Sync cart to local storage
   useEffect(() => {
     try {
-      localStorage.setItem("endi_cart", JSON.stringify(cart));
+      localStorage.setItem("ambica_cart", JSON.stringify(cart));
     } catch (e) {
       console.error("Failed to save cart", e);
     }
@@ -95,7 +100,7 @@ export function CartWishlistProvider({
   // Sync wishlist to local storage
   useEffect(() => {
     try {
-      localStorage.setItem("endi_wishlist", JSON.stringify(wishlist));
+      localStorage.setItem("ambica_wishlist", JSON.stringify(wishlist));
     } catch (e) {
       console.error("Failed to save wishlist", e);
     }
@@ -164,18 +169,21 @@ export function CartWishlistProvider({
   const clearCart = () => {
     setCart([]);
     setAppliedCoupon(null);
+    localStorage.removeItem("ambica_cart");
     localStorage.removeItem("endi_cart");
+    localStorage.removeItem("ambica_coupon");
     localStorage.removeItem("endi_coupon");
   };
 
   const applyCoupon = (coupon: AppliedCoupon) => {
     setAppliedCoupon(coupon);
-    localStorage.setItem("endi_coupon", JSON.stringify(coupon));
+    localStorage.setItem("ambica_coupon", JSON.stringify(coupon));
     showToast(`Coupon ${coupon.code} applied successfully!`);
   };
 
   const removeCoupon = () => {
     setAppliedCoupon(null);
+    localStorage.removeItem("ambica_coupon");
     localStorage.removeItem("endi_coupon");
     showToast("Coupon removed");
   };

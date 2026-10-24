@@ -117,7 +117,7 @@ export async function POST(req: Request) {
 
     // 6. Generate unique order number
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const orderNumber = `ENDI-${new Date().getFullYear()}-${randomSuffix}`;
+    const orderNumber = `AMBICA-${new Date().getFullYear()}-${randomSuffix}`;
 
     const formattedAddress = `${shippingAddress.addressLine1}${
       shippingAddress.addressLine2 ? `, ${shippingAddress.addressLine2}` : ""

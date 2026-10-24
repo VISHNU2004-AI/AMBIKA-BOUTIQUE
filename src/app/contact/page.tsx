@@ -36,7 +36,7 @@ export default function ContactPage() {
           CLIENT CONCIERGE & ATELIER
         </span>
         <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#111111]">
-          Connect with House of ENDI
+          Connect with House of AMBICA
         </h1>
         <p className="text-xs sm:text-sm text-[#555555] mt-2 font-light max-w-xl">
           Whether you wish to reserve a private fitting, inquire about bespoke customizations, or track your shipment, our client concierge is at your service.
@@ -188,7 +188,7 @@ export default function ContactPage() {
               FLAGSHIP ATELIER
             </span>
             <h3 className="font-serif text-xl text-[#111111]">
-              ENDI Mumbai Showroom
+              AMBICA Mumbai Showroom
             </h3>
             <p className="text-[#555555] leading-relaxed">
               14 Kala Ghoda, Heritage Arts Enclave, Fort, Mumbai 400001
@@ -205,7 +205,7 @@ export default function ContactPage() {
               PRIVATE SALON
             </span>
             <h3 className="font-serif text-xl text-[#111111]">
-              ENDI New Delhi
+              AMBICA New Delhi
             </h3>
             <p className="text-[#555555] leading-relaxed">
               Bungalow 4, Golf Links, New Delhi, Delhi 110003

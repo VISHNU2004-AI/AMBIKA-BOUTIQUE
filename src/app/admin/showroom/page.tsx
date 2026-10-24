@@ -56,7 +56,7 @@ export default function ShowroomManagerPage() {
         if (settingsData.success) {
           setTickerText(
             settingsData.settings.neonTickerText ||
-              "ENDI — MADE TO BE WORN • DISCOVER THE COLLECTION"
+              "AMBICA — MADE TO BE WORN • DISCOVER THE COLLECTION"
           );
           setTickerSpeed(
             settingsData.settings.tickerSpeed
