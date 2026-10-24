@@ -155,17 +155,17 @@ export default function ProductDetailClient({
       </nav>
 
       {/* Main Two-Column Editorial Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         
         {/* Left Column: Editorial Image Gallery */}
-        <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-4">
+        <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-4 items-start lg:sticky lg:top-24">
           {/* Thumbnails list */}
           <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto shrink-0 pb-2 md:pb-0">
             {product.images.map((img, idx) => (
               <button
                 key={img.id}
                 onClick={() => setActiveImageIndex(idx)}
-                className={`relative w-20 h-28 bg-[#EAE7E0] border transition-all shrink-0 ${
+                className={`relative w-20 aspect-[3/4] bg-[#EAE7E0] border transition-all shrink-0 ${
                   activeImageIndex === idx
                     ? "border-[#111111] ring-1 ring-[#111111]"
                     : "border-[#D6D2CA] opacity-70 hover:opacity-100"
@@ -194,7 +194,7 @@ export default function ProductDetailClient({
           </div>
 
           {/* Primary Viewport Image */}
-          <div className="relative aspect-[3/4] flex-1 w-full bg-[#EAE7E0] border border-[#D6D2CA] overflow-hidden group">
+          <div className="relative aspect-[3/4] flex-1 w-full max-h-[82vh] bg-[#EAE7E0] border border-[#D6D2CA] overflow-hidden group shadow-xs">
             <Image
               src={
                 product.images[activeImageIndex]?.url ||
@@ -205,18 +205,18 @@ export default function ProductDetailClient({
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-contain object-bottom transition-all duration-300"
+              className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
             />
 
             {/* Front / Back Toggle Buttons on Image */}
-            <div className="absolute top-4 left-4 flex gap-2">
+            <div className="absolute top-4 left-4 flex gap-2 z-10">
               {product.images.find((img) => img.isFront) && (
                 <button
                   onClick={() => {
                     const frontIdx = product.images.findIndex((img) => img.isFront);
                     if (frontIdx > -1) setActiveImageIndex(frontIdx);
                   }}
-                  className={`px-3 py-1 text-[10px] tracking-widest uppercase font-bold border transition-all ${
+                  className={`px-3 py-1 text-[10px] tracking-widest uppercase font-bold border transition-all shadow-xs ${
                     product.images[activeImageIndex]?.isFront
                       ? "bg-[#111111] text-[#F5F3EE] border-[#111111]"
                       : "bg-[#F5F3EE]/80 text-[#111111] border-[#D6D2CA] backdrop-blur-xs hover:border-[#111111]"
@@ -231,7 +231,7 @@ export default function ProductDetailClient({
                     const backIdx = product.images.findIndex((img) => img.isBack);
                     if (backIdx > -1) setActiveImageIndex(backIdx);
                   }}
-                  className={`px-3 py-1 text-[10px] tracking-widest uppercase font-bold border transition-all ${
+                  className={`px-3 py-1 text-[10px] tracking-widest uppercase font-bold border transition-all shadow-xs ${
                     product.images[activeImageIndex]?.isBack
                       ? "bg-[#111111] text-[#F5F3EE] border-[#111111]"
                       : "bg-[#F5F3EE]/80 text-[#111111] border-[#D6D2CA] backdrop-blur-xs hover:border-[#111111]"
@@ -245,7 +245,7 @@ export default function ProductDetailClient({
             {/* Wishlist Icon */}
             <button
               onClick={() => toggleWishlist(product.id)}
-              className={`absolute top-4 right-4 p-3 rounded-full border transition-all ${
+              className={`absolute top-4 right-4 p-3 rounded-full border transition-all z-10 shadow-xs ${
                 inWishlist
                   ? "bg-[#111111] text-[#39FF14] border-[#111111]"
                   : "bg-[#F5F3EE]/90 text-[#111111] border-[#D6D2CA] hover:border-[#111111]"
