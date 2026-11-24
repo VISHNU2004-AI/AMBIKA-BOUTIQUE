@@ -232,7 +232,7 @@ export default function AdminSettingsPage() {
               • Mode: <strong className="text-[#39FF14]">Sandbox Developer Mode Active</strong>
             </p>
             <p>
-              • Integrations: <strong>UPI (All Apps), PhonePe Direct, Cards, Cash on Delivery</strong>
+              • Integrations: <strong>UPI (All Apps), Cash on Delivery</strong>
             </p>
             <p className="text-[11px] text-[#666666] pt-1">
               To activate live production Razorpay or PhonePe keys, update the corresponding <code className="text-[#F5F3EE]">.env</code> variables without needing code changes.

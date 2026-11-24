@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ShieldCheck,
-  CreditCard,
   Smartphone,
   Banknote,
   Lock,
@@ -43,9 +42,7 @@ export default function CheckoutPage() {
     notes: "",
   });
 
-  const [paymentMethod, setPaymentMethod] = useState<
-    "UPI" | "PHONEPE" | "CARD" | "COD"
-  >("UPI");
+  const [paymentMethod, setPaymentMethod] = useState<"UPI" | "COD">("UPI");
   const [upiId, setUpiId] = useState("aanya@okaxis");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -381,85 +378,7 @@ export default function CheckoutPage() {
                   </div>
                 </label>
 
-                {/* Option 2: PhonePe */}
-                <label
-                  className={`flex items-start p-4 border cursor-pointer transition-all ${
-                    paymentMethod === "PHONEPE"
-                      ? "border-[#111111] bg-[#F5F3EE]"
-                      : "border-[#D6D2CA] bg-white hover:border-[#888888]"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="PHONEPE"
-                    checked={paymentMethod === "PHONEPE"}
-                    onChange={() => setPaymentMethod("PHONEPE")}
-                    className="mt-1"
-                  />
-                  <div className="ml-3 flex-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
-                      <Smartphone className="w-4 h-4 text-[#5f259f]" />
-                      <span>PhonePe Direct Gateway</span>
-                    </span>
-                    {paymentMethod === "PHONEPE" && (
-                      <p className="text-[11px] text-[#666666] mt-2">
-                        You will be redirected securely to the PhonePe sandbox payment gateway to complete payment.
-                      </p>
-                    )}
-                  </div>
-                </label>
-
-                {/* Option 3: Credit/Debit Card */}
-                <label
-                  className={`flex items-start p-4 border cursor-pointer transition-all ${
-                    paymentMethod === "CARD"
-                      ? "border-[#111111] bg-[#F5F3EE]"
-                      : "border-[#D6D2CA] bg-white hover:border-[#888888]"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="CARD"
-                    checked={paymentMethod === "CARD"}
-                    onChange={() => setPaymentMethod("CARD")}
-                    className="mt-1"
-                  />
-                  <div className="ml-3 flex-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-[#111111]" />
-                      <span>Credit or Debit Card (Visa, MasterCard, RuPay, Amex)</span>
-                    </span>
-                    {paymentMethod === "CARD" && (
-                      <div className="mt-3 pt-3 border-t border-[#D6D2CA] space-y-3 text-xs">
-                        <input
-                          type="text"
-                          placeholder="Card Number (4000 1234 5678 9010)"
-                          defaultValue="4000 1234 5678 9010"
-                          className="w-full bg-white border border-[#D6D2CA] p-2 text-xs"
-                        />
-                        <div className="grid grid-cols-2 gap-3">
-                          <input
-                            type="text"
-                            placeholder="MM / YY"
-                            defaultValue="12/28"
-                            className="bg-white border border-[#D6D2CA] p-2 text-xs"
-                          />
-                          <input
-                            type="password"
-                            placeholder="CVV"
-                            defaultValue="789"
-                            maxLength={4}
-                            className="bg-white border border-[#D6D2CA] p-2 text-xs"
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </label>
-
-                {/* Option 4: COD */}
+                {/* Option 2: COD */}
                 <label
                   className={`flex items-start p-4 border cursor-pointer transition-all ${
                     paymentMethod === "COD"

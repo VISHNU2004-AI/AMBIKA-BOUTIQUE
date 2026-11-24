@@ -215,7 +215,7 @@ export default function Footer() {
         <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <p>© 2026 AMBICA CLOTHING ATELIER. ALL RIGHTS RESERVED.</p>
           <div className="flex items-center gap-4 tracking-wider uppercase text-[10px]">
-            <span>UPI • PHONEPE • CARDS • NETBANKING • COD</span>
+            <span>UPI • CASH ON DELIVERY</span>
             <span className="text-[#39FF14]">●</span>
             <span>HANDCRAFTED IN INDIA</span>
           </div>
