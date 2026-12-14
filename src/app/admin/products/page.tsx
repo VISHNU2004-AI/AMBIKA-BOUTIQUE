@@ -47,6 +47,58 @@ const initialFormState = {
   inShowroom: true,
 };
 
+function isValidImageSrc(src?: string | null): src is string {
+  if (!src) return false;
+  const trimmed = src.trim();
+  return (
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("data:image/")
+  );
+}
+
+async function prepareImageForUpload(file: File): Promise<File> {
+  // Keep small files and animated GIFs untouched
+  if (file.size <= 800 * 1024 || file.type === "image/gif") {
+    return file;
+  }
+
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new window.Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = objectUrl;
+    });
+    URL.revokeObjectURL(objectUrl);
+
+    const maxDim = 1600;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const width = Math.round(img.width * scale);
+    const height = Math.round(img.height * scale);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85)
+    );
+    if (!blob || blob.size >= file.size) return file;
+
+    const baseName = file.name.replace(/\.[^.]+$/, "");
+    return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [categories, setCategories] = useState<
@@ -100,16 +152,17 @@ export default function AdminProductsPage() {
     else setIsUploadingBack(true);
 
     try {
+      const preparedFile = await prepareImageForUpload(file);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", preparedFile);
 
       const res = await fetch("/api/upload", {
         method: "POST",
         body: formData,
       });
 
-      const data = await res.json();
-      if (res.ok && data.success && data.url) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success && data?.url) {
         setForm((prev) => ({
           ...prev,
           [type === "front" ? "frontImage" : "backImage"]: data.url,
@@ -119,7 +172,7 @@ export default function AdminProductsPage() {
         );
         setTimeout(() => setUploadSuccessMessage(null), 3000);
       } else {
-        alert(data.error || "Image upload failed. Please try again.");
+        alert(data?.error || `Image upload failed (${res.status}). Please try again.`);
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -526,7 +579,7 @@ export default function AdminProductsPage() {
 
                       {/* Preview & Direct Upload Area */}
                       <div className="flex gap-3 mb-3 items-center">
-                        {form.frontImage ? (
+                        {isValidImageSrc(form.frontImage) ? (
                           <div className="relative w-16 h-20 bg-[#0A0A0A] border border-[#333333] shrink-0 overflow-hidden">
                             <Image
                               src={form.frontImage}
@@ -570,6 +623,7 @@ export default function AdminProductsPage() {
                             className="hidden"
                             onChange={(e) => {
                               const file = e.target.files?.[0];
+                              e.target.value = "";
                               if (file) handleFileUpload(file, "front");
                             }}
                           />
@@ -612,7 +666,7 @@ export default function AdminProductsPage() {
 
                       {/* Preview & Direct Upload Area */}
                       <div className="flex gap-3 mb-3 items-center">
-                        {form.backImage ? (
+                        {isValidImageSrc(form.backImage) ? (
                           <div className="relative w-16 h-20 bg-[#0A0A0A] border border-[#333333] shrink-0 overflow-hidden">
                             <Image
                               src={form.backImage}
@@ -656,6 +710,7 @@ export default function AdminProductsPage() {
                             className="hidden"
                             onChange={(e) => {
                               const file = e.target.files?.[0];
+                              e.target.value = "";
                               if (file) handleFileUpload(file, "back");
                             }}
                           />

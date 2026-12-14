@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./prisma/**/*"],
   },
+  images: {
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;

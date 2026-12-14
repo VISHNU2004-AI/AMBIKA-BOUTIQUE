@@ -70,12 +70,20 @@ export async function POST(req: Request) {
       );
     }
 
-    const finalSlug =
+    const baseSlug =
       slug ||
       name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)+/g, "");
+
+    const existing = await prisma.product.findUnique({
+      where: { slug: baseSlug },
+      select: { id: true },
+    });
+    const finalSlug = existing
+      ? `${baseSlug}-${Date.now().toString(36)}`
+      : baseSlug;
 
     const product = await prisma.product.create({
       data: {

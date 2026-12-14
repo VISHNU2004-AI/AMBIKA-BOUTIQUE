@@ -1,8 +1,22 @@
+import fs from "fs";
 import path from "path";
 import { PrismaClient } from "@prisma/client";
 
 if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = `file:${path.join(process.cwd(), "prisma", "dev.db")}`;
+  const bundledDb = path.join(process.cwd(), "prisma", "dev.db");
+  const isVercelRuntime =
+    process.env.VERCEL === "1" &&
+    process.env.NEXT_PHASE !== "phase-production-build";
+
+  if (isVercelRuntime && fs.existsSync(bundledDb)) {
+    const tmpDb = "/tmp/dev.db";
+    if (!fs.existsSync(tmpDb)) {
+      fs.copyFileSync(bundledDb, tmpDb);
+    }
+    process.env.DATABASE_URL = `file:${tmpDb}`;
+  } else {
+    process.env.DATABASE_URL = `file:${bundledDb}`;
+  }
 }
 
 const globalForPrisma = globalThis as unknown as {
