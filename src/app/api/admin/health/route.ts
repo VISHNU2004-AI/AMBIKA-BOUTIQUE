@@ -8,9 +8,16 @@ export async function GET() {
       prisma.order.count(),
     ]);
 
-    const dbUrl = process.env.DATABASE_URL || "";
+    const dbUrl =
+      process.env.DATABASE_URL ||
+      process.env.POSTGRES_PRISMA_URL ||
+      process.env.POSTGRES_URL ||
+      process.env.STORAGE_POSTGRES_URL ||
+      "";
     const isVercel = process.env.VERCEL === "1";
-    const isSqlite = dbUrl.startsWith("file:");
+    const isPostgres =
+      dbUrl.startsWith("postgres://") || dbUrl.startsWith("postgresql://");
+    const isSqlite = !isPostgres;
     const isEphemeralVercelDb = isVercel && isSqlite;
 
     const hasCloudinary = Boolean(

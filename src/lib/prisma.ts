@@ -2,7 +2,16 @@ import fs from "fs";
 import path from "path";
 import { PrismaClient } from "@prisma/client";
 
-if (!process.env.DATABASE_URL) {
+const resolvedDbUrl =
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_PRISMA_URL ||
+  process.env.POSTGRES_URL ||
+  process.env.STORAGE_POSTGRES_URL ||
+  "";
+
+if (resolvedDbUrl) {
+  process.env.DATABASE_URL = resolvedDbUrl;
+} else {
   const bundledDb = path.join(process.cwd(), "prisma", "dev.db");
   const isVercelRuntime =
     process.env.VERCEL === "1" &&
