@@ -4,7 +4,30 @@ import { execSync } from "child_process";
 
 const rootDir = process.cwd();
 const schemaPath = path.join(rootDir, "prisma", "schema.prisma");
+const envPath = path.join(rootDir, ".env");
 const syncDb = process.argv.includes("--sync-db");
+
+// Load .env if present (without overriding existing environment variables)
+if (fs.existsSync(envPath)) {
+  const envContent = fs.readFileSync(envPath, "utf8");
+  for (const line of envContent.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eqIndex = trimmed.indexOf("=");
+    if (eqIndex === -1) continue;
+    const key = trimmed.slice(0, eqIndex).trim();
+    let val = trimmed.slice(eqIndex + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (!process.env[key]) {
+      process.env[key] = val;
+    }
+  }
+}
 
 const dbUrl =
   process.env.DATABASE_URL ||
@@ -12,6 +35,11 @@ const dbUrl =
   process.env.POSTGRES_URL ||
   process.env.STORAGE_POSTGRES_URL ||
   "";
+
+const directDbUrl =
+  process.env.DATABASE_URL_UNPOOLED ||
+  process.env.POSTGRES_URL_NON_POOLING ||
+  dbUrl;
 
 const isPostgres =
   dbUrl.startsWith("postgres://") || dbUrl.startsWith("postgresql://");
@@ -42,7 +70,10 @@ if (isPostgres && syncDb) {
   console.log("Pushing Prisma schema to PostgreSQL database...");
   execSync("npx prisma db push --accept-data-loss --skip-generate", {
     stdio: "inherit",
-    env,
+    env: {
+      ...env,
+      DATABASE_URL: directDbUrl,
+    },
   });
 
   // Auto-seed only if the database has no categories yet
