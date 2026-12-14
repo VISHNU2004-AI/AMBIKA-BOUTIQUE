@@ -37,11 +37,14 @@ export default function ShowroomManagerPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchShowroom() {
       try {
-        const res = await fetch("/api/products");
+        const res = await fetch("/api/products?includeUnpublished=true", {
+          cache: "no-store",
+        });
         const data = await res.json();
         if (data.success) {
           // Sort by showroomOrder
@@ -51,7 +54,7 @@ export default function ShowroomManagerPage() {
           setItems(sorted);
         }
 
-        const settingsRes = await fetch("/api/settings");
+        const settingsRes = await fetch("/api/settings", { cache: "no-store" });
         const settingsData = await settingsRes.json();
         if (settingsData.success) {
           setTickerText(
@@ -103,6 +106,7 @@ export default function ShowroomManagerPage() {
   const handleSave = async () => {
     setIsSaving(true);
     setSaveSuccess(false);
+    setSaveError(null);
 
     try {
       const payload = {
@@ -122,12 +126,16 @@ export default function ShowroomManagerPage() {
         body: JSON.stringify(payload),
       });
 
-      if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3500);
+      } else {
+        setSaveError(data?.error || "Failed to publish showroom changes.");
       }
     } catch (e) {
       console.error(e);
+      setSaveError("Network error publishing showroom changes.");
     } finally {
       setIsSaving(false);
     }
@@ -190,6 +198,11 @@ export default function ShowroomManagerPage() {
       </div>
 
       {/* 1. Neon Ticker Configuration */}
+      {saveError && (
+        <div className="bg-rose-950/60 border border-rose-500/50 p-3 text-xs text-rose-200">
+          {saveError}
+        </div>
+      )}
       <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between pb-3 border-b border-[#2A2A2A]">
           <h2 className="text-xs tracking-[0.25em] uppercase font-bold text-[#F5F3EE] flex items-center gap-2">

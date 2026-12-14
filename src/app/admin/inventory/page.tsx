@@ -27,7 +27,7 @@ export default function AdminInventoryPage() {
 
   const loadInventory = async () => {
     try {
-      const res = await fetch("/api/inventory");
+      const res = await fetch("/api/inventory", { cache: "no-store" });
       const data = await res.json();
       if (data.success) {
         setVariants(data.variants);

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 
 export async function GET() {
@@ -32,6 +33,8 @@ export async function PUT(req: Request) {
         });
       }
     }
+
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ success: true, message: "Settings saved" });
   } catch (error) {

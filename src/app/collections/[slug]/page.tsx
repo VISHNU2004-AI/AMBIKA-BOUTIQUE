@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import ProductCard from "@/components/products/ProductCard";
+
+export const dynamic = "force-dynamic";
+
 interface CollectionPageProps {
   params: Promise<{
     slug: string;

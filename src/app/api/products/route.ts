@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 
 export async function GET(req: Request) {
@@ -6,9 +7,15 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
     const showroom = searchParams.get("showroom");
+    const includeUnpublished = searchParams.get("includeUnpublished") === "true";
+    const search = searchParams.get("search")?.trim();
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const where: any = { isPublished: true };
+    const where: any = {};
+
+    if (!includeUnpublished) {
+      where.isPublished = true;
+    }
 
     if (category) {
       where.category = { slug: category };
@@ -18,9 +25,17 @@ export async function GET(req: Request) {
       where.inShowroom = true;
     }
 
+    if (search) {
+      where.OR = [
+        { name: { contains: search } },
+        { slug: { contains: search } },
+        { headline: { contains: search } },
+      ];
+    }
+
     const products = await prisma.product.findMany({
       where,
-      orderBy: { showroomOrder: "asc" },
+      orderBy: [{ showroomOrder: "asc" }, { createdAt: "desc" }],
       include: {
         images: { orderBy: { displayOrder: "asc" } },
         variants: { orderBy: { size: "asc" } },
@@ -29,7 +44,10 @@ export async function GET(req: Request) {
       },
     });
 
-    return NextResponse.json({ success: true, products });
+    return NextResponse.json(
+      { success: true, products },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error) {
     console.error("Products GET error", error);
     return NextResponse.json(
@@ -59,23 +77,31 @@ export async function POST(req: Request) {
       collectionId,
       frontImage,
       backImage,
-      sizes, // array of { size, stock }
+      sizes,
       color,
     } = body;
 
-    if (!name || !basePrice || !description) {
+    if (!name?.trim() || !basePrice || !description?.trim()) {
       return NextResponse.json(
         { success: false, error: "Name, price, and description are required." },
         { status: 400 }
       );
     }
 
-    const baseSlug =
-      slug ||
-      name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)+/g, "");
+    const parsedBasePrice = parseFloat(basePrice);
+    if (Number.isNaN(parsedBasePrice) || parsedBasePrice <= 0) {
+      return NextResponse.json(
+        { success: false, error: "Base price must be a valid positive amount." },
+        { status: 400 }
+      );
+    }
+
+    const rawSlug = (slug || name)
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)+/g, "");
+    const baseSlug = rawSlug || `product-${Date.now().toString(36)}`;
 
     const existing = await prisma.product.findUnique({
       where: { slug: baseSlug },
@@ -85,73 +111,95 @@ export async function POST(req: Request) {
       ? `${baseSlug}-${Date.now().toString(36)}`
       : baseSlug;
 
-    const product = await prisma.product.create({
-      data: {
-        name,
-        slug: finalSlug,
-        headline: headline || null,
-        description,
-        fabricCare: fabricCare || null,
-        details: details || null,
-        basePrice: parseFloat(basePrice),
-        salePrice: salePrice ? parseFloat(salePrice) : null,
-        isPublished: isPublished !== false,
-        isFeatured: Boolean(isFeatured),
-        inShowroom: Boolean(inShowroom),
-        showroomOrder: showroomOrder ? parseInt(showroomOrder, 10) : 0,
-        categoryId: categoryId || null,
-        collectionId: collectionId || null,
-      },
+    const defaultSizes: { size: string; stock: number }[] =
+      Array.isArray(sizes) && sizes.length > 0
+        ? sizes
+        : [
+            { size: "XS", stock: 5 },
+            { size: "S", stock: 10 },
+            { size: "M", stock: 10 },
+            { size: "L", stock: 6 },
+            { size: "XL", stock: 4 },
+          ];
+
+    const skuPrefix =
+      finalSlug
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "")
+        .slice(0, 8) || "AMBICA";
+    const uniqueSuffix = Date.now().toString(36).slice(-4).toUpperCase();
+
+    const product = await prisma.$transaction(async (tx) => {
+      const created = await tx.product.create({
+        data: {
+          name: name.trim(),
+          slug: finalSlug,
+          headline: headline?.trim() || null,
+          description: description.trim(),
+          fabricCare: fabricCare?.trim() || null,
+          details: details || null,
+          basePrice: parsedBasePrice,
+          salePrice: salePrice ? parseFloat(salePrice) : null,
+          isPublished: isPublished !== false,
+          isFeatured: Boolean(isFeatured),
+          inShowroom: Boolean(inShowroom),
+          showroomOrder: showroomOrder ? parseInt(showroomOrder, 10) : 0,
+          categoryId: categoryId || null,
+          collectionId: collectionId || null,
+        },
+      });
+
+      if (frontImage?.trim()) {
+        await tx.productImage.create({
+          data: {
+            productId: created.id,
+            url: frontImage.trim(),
+            alt: `${name.trim()} - Front View`,
+            isFront: true,
+            isBack: false,
+            displayOrder: 1,
+          },
+        });
+      }
+
+      if (backImage?.trim()) {
+        await tx.productImage.create({
+          data: {
+            productId: created.id,
+            url: backImage.trim(),
+            alt: `${name.trim()} - Back View`,
+            isFront: false,
+            isBack: true,
+            displayOrder: 2,
+          },
+        });
+      }
+
+      for (const s of defaultSizes) {
+        const parsedStock = parseInt(String(s.stock), 10);
+        await tx.productVariant.create({
+          data: {
+            productId: created.id,
+            size: s.size,
+            color: color?.trim() || "Artisanal",
+            sku: `${skuPrefix}-${s.size}-${uniqueSuffix}`,
+            stock: Number.isNaN(parsedStock) ? 5 : Math.max(0, parsedStock),
+          },
+        });
+      }
+
+      return tx.product.findUnique({
+        where: { id: created.id },
+        include: {
+          images: { orderBy: { displayOrder: "asc" } },
+          variants: { orderBy: { size: "asc" } },
+          category: true,
+          collection: true,
+        },
+      });
     });
 
-    // Create Front Image
-    if (frontImage) {
-      await prisma.productImage.create({
-        data: {
-          productId: product.id,
-          url: frontImage,
-          alt: `${name} - Front View`,
-          isFront: true,
-          isBack: false,
-          displayOrder: 1,
-        },
-      });
-    }
-
-    // Create Back Image
-    if (backImage) {
-      await prisma.productImage.create({
-        data: {
-          productId: product.id,
-          url: backImage,
-          alt: `${name} - Back View`,
-          isFront: false,
-          isBack: true,
-          displayOrder: 2,
-        },
-      });
-    }
-
-    // Create Variants
-    const defaultSizes = sizes || [
-      { size: "XS", stock: 5 },
-      { size: "S", stock: 10 },
-      { size: "M", stock: 10 },
-      { size: "L", stock: 6 },
-      { size: "XL", stock: 4 },
-    ];
-
-    for (const s of defaultSizes) {
-      await prisma.productVariant.create({
-        data: {
-          productId: product.id,
-          size: s.size,
-          color: color || "Artisanal",
-          sku: `${finalSlug.toUpperCase().slice(0, 8)}-${s.size}`,
-          stock: parseInt(s.stock, 10) || 5,
-        },
-      });
-    }
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ success: true, product });
   } catch (error) {

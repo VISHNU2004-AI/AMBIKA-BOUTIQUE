@@ -6,6 +6,9 @@ import prisma from "@/lib/prisma";
 import InteractiveShowroom, {
   ShowroomProduct,
 } from "@/components/showroom/InteractiveShowroom";
+
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   // Fetch showroom products from Prisma
   const showroomRaw = await prisma.product.findMany({
@@ -63,6 +66,7 @@ export default async function HomePage() {
     orderBy: { displayOrder: "asc" },
     include: {
       products: {
+        where: { isPublished: true },
         take: 3,
         include: {
           images: { take: 1 },

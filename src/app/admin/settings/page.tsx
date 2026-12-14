@@ -20,7 +20,7 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     async function fetchSettings() {
       try {
-        const res = await fetch("/api/settings");
+        const res = await fetch("/api/settings", { cache: "no-store" });
         const data = await res.json();
         if (data.success && data.settings) {
           setSettings((prev) => ({ ...prev, ...data.settings }));

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 
 export async function GET() {
@@ -42,6 +43,8 @@ export async function PUT(req: Request) {
       where: { id: variantId },
       data: { stock: Math.max(0, parseInt(stock, 10)) },
     });
+
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ success: true, variant: updated });
   } catch (error) {

@@ -4,6 +4,9 @@ import ProductCard from "@/components/products/ProductCard";
 import ShopFilterBar from "@/components/shop/ShopFilterBar";
 import Link from "next/link";
 import { Filter, SlidersHorizontal, X } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
 interface ShopPageProps {
   searchParams: Promise<{
     category?: string;

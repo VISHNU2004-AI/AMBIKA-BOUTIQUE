@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 
 export async function GET(
@@ -10,8 +11,8 @@ export async function GET(
     const product = await prisma.product.findUnique({
       where: { id },
       include: {
-        images: true,
-        variants: true,
+        images: { orderBy: { displayOrder: "asc" } },
+        variants: { orderBy: { size: "asc" } },
         category: true,
         collection: true,
       },
@@ -26,6 +27,7 @@ export async function GET(
 
     return NextResponse.json({ success: true, product });
   } catch (error) {
+    console.error("Product GET error:", error);
     return NextResponse.json(
       { success: false, error: "Server error fetching product" },
       { status: 500 }
@@ -41,54 +43,162 @@ export async function PUT(
     const { id } = await params;
     const body = await req.json();
 
-    const product = await prisma.product.update({
+    const existing = await prisma.product.findUnique({
       where: { id },
-      data: {
-        name: body.name,
-        slug: body.slug,
-        headline: body.headline,
-        description: body.description,
-        fabricCare: body.fabricCare,
-        details: body.details,
-        basePrice: body.basePrice ? parseFloat(body.basePrice) : undefined,
-        salePrice: body.salePrice !== undefined ? (body.salePrice ? parseFloat(body.salePrice) : null) : undefined,
-        isPublished: body.isPublished,
-        isFeatured: body.isFeatured,
-        inShowroom: body.inShowroom,
-        showroomOrder: body.showroomOrder !== undefined ? parseInt(body.showroomOrder, 10) : undefined,
-        categoryId: body.categoryId !== undefined ? (body.categoryId || null) : undefined,
-      },
+      include: { variants: true },
     });
 
-    if (body.frontImage) {
-      await prisma.productImage.deleteMany({
-        where: { productId: id, isFront: true },
-      });
-      await prisma.productImage.create({
-        data: {
-          productId: id,
-          url: body.frontImage,
-          isFront: true,
-          isBack: false,
-          displayOrder: 0,
-        },
-      });
+    if (!existing) {
+      return NextResponse.json(
+        { success: false, error: "Product not found" },
+        { status: 404 }
+      );
     }
 
-    if (body.backImage) {
-      await prisma.productImage.deleteMany({
-        where: { productId: id, isBack: true },
+    let finalSlug = body.slug?.trim() || existing.slug;
+    if (finalSlug !== existing.slug) {
+      finalSlug = finalSlug
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)+/g, "");
+      const conflict = await prisma.product.findFirst({
+        where: { slug: finalSlug, NOT: { id } },
+        select: { id: true },
       });
-      await prisma.productImage.create({
+      if (conflict) {
+        finalSlug = `${finalSlug}-${Date.now().toString(36)}`;
+      }
+    }
+
+    const product = await prisma.$transaction(async (tx) => {
+      const updated = await tx.product.update({
+        where: { id },
         data: {
-          productId: id,
-          url: body.backImage,
-          isFront: false,
-          isBack: true,
-          displayOrder: 1,
+          name: body.name !== undefined ? body.name.trim() : undefined,
+          slug: finalSlug,
+          headline:
+            body.headline !== undefined
+              ? body.headline?.trim() || null
+              : undefined,
+          description:
+            body.description !== undefined
+              ? body.description.trim()
+              : undefined,
+          fabricCare:
+            body.fabricCare !== undefined
+              ? body.fabricCare?.trim() || null
+              : undefined,
+          details: body.details,
+          basePrice:
+            body.basePrice !== undefined
+              ? parseFloat(body.basePrice)
+              : undefined,
+          salePrice:
+            body.salePrice !== undefined
+              ? body.salePrice
+                ? parseFloat(body.salePrice)
+                : null
+              : undefined,
+          isPublished:
+            body.isPublished !== undefined ? Boolean(body.isPublished) : undefined,
+          isFeatured:
+            body.isFeatured !== undefined ? Boolean(body.isFeatured) : undefined,
+          inShowroom:
+            body.inShowroom !== undefined ? Boolean(body.inShowroom) : undefined,
+          showroomOrder:
+            body.showroomOrder !== undefined
+              ? parseInt(body.showroomOrder, 10)
+              : undefined,
+          categoryId:
+            body.categoryId !== undefined ? body.categoryId || null : undefined,
+          collectionId:
+            body.collectionId !== undefined
+              ? body.collectionId || null
+              : undefined,
         },
       });
-    }
+
+      if (body.frontImage !== undefined) {
+        await tx.productImage.deleteMany({
+          where: { productId: id, isFront: true },
+        });
+        if (body.frontImage?.trim()) {
+          await tx.productImage.create({
+            data: {
+              productId: id,
+              url: body.frontImage.trim(),
+              alt: `${updated.name} - Front View`,
+              isFront: true,
+              isBack: false,
+              displayOrder: 0,
+            },
+          });
+        }
+      }
+
+      if (body.backImage !== undefined) {
+        await tx.productImage.deleteMany({
+          where: { productId: id, isBack: true },
+        });
+        if (body.backImage?.trim()) {
+          await tx.productImage.create({
+            data: {
+              productId: id,
+              url: body.backImage.trim(),
+              alt: `${updated.name} - Back View`,
+              isFront: false,
+              isBack: true,
+              displayOrder: 1,
+            },
+          });
+        }
+      }
+
+      if (Array.isArray(body.sizes)) {
+        const skuPrefix =
+          finalSlug
+            .toUpperCase()
+            .replace(/[^A-Z0-9]/g, "")
+            .slice(0, 8) || "AMBICA";
+        const suffix = id.slice(-4).toUpperCase();
+
+        for (const s of body.sizes as { size: string; stock: number }[]) {
+          const stockVal = Math.max(0, parseInt(String(s.stock), 10) || 0);
+          const match = existing.variants.find((v) => v.size === s.size);
+          if (match) {
+            await tx.productVariant.update({
+              where: { id: match.id },
+              data: {
+                stock: stockVal,
+                ...(body.color ? { color: body.color.trim() } : {}),
+              },
+            });
+          } else {
+            await tx.productVariant.create({
+              data: {
+                productId: id,
+                size: s.size,
+                color: body.color?.trim() || existing.variants[0]?.color || "Artisanal",
+                sku: `${skuPrefix}-${s.size}-${suffix}-${Date.now().toString(36).slice(-3).toUpperCase()}`,
+                stock: stockVal,
+              },
+            });
+          }
+        }
+      }
+
+      return tx.product.findUnique({
+        where: { id },
+        include: {
+          images: { orderBy: { displayOrder: "asc" } },
+          variants: { orderBy: { size: "asc" } },
+          category: true,
+          collection: true,
+        },
+      });
+    });
+
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ success: true, product });
   } catch (error) {
@@ -100,21 +210,90 @@ export async function PUT(
   }
 }
 
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const body = await req.json();
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const data: any = {};
+    if (typeof body.isPublished === "boolean") data.isPublished = body.isPublished;
+    if (typeof body.inShowroom === "boolean") data.inShowroom = body.inShowroom;
+    if (typeof body.isFeatured === "boolean") data.isFeatured = body.isFeatured;
+
+    const product = await prisma.product.update({
+      where: { id },
+      data,
+    });
+
+    revalidatePath("/", "layout");
+
+    return NextResponse.json({ success: true, product });
+  } catch (error) {
+    console.error("Patch product failed", error);
+    return NextResponse.json(
+      { success: false, error: "Failed to update product status" },
+      { status: 500 }
+    );
+  }
+}
+
 export async function DELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    await prisma.product.delete({
+
+    const existing = await prisma.product.findUnique({
       where: { id },
+      include: { variants: { select: { id: true } } },
     });
 
-    return NextResponse.json({ success: true, message: "Product archived/deleted" });
+    if (!existing) {
+      return NextResponse.json(
+        { success: false, error: "Product not found" },
+        { status: 404 }
+      );
+    }
+
+    const variantIds = existing.variants.map((v) => v.id);
+
+    await prisma.$transaction(async (tx) => {
+      // Unlink historical OrderItem references while preserving order snapshots
+      await tx.orderItem.updateMany({
+        where: {
+          OR: [
+            { productId: id },
+            ...(variantIds.length > 0
+              ? [{ variantId: { in: variantIds } }]
+              : []),
+          ],
+        },
+        data: {
+          productId: null,
+          variantId: null,
+        },
+      });
+
+      await tx.product.delete({
+        where: { id },
+      });
+    });
+
+    revalidatePath("/", "layout");
+
+    return NextResponse.json({
+      success: true,
+      message: "Product permanently removed from catalogue",
+    });
   } catch (error) {
     console.error("Delete product failed", error);
     return NextResponse.json(
-      { success: false, error: "Failed to delete product" },
+      { success: false, error: "Failed to delete product from database" },
       { status: 500 }
     );
   }

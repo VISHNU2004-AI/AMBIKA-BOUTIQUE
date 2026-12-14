@@ -5,6 +5,9 @@ import ProductDetailClient, {
   FullProduct,
 } from "@/components/products/ProductDetailClient";
 import type { Metadata } from "next";
+
+export const dynamic = "force-dynamic";
+
 interface ProductPageProps {
   params: Promise<{
     slug: string;
