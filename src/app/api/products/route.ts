@@ -142,7 +142,7 @@ export async function POST(req: Request) {
       finalSlug
         .toUpperCase()
         .replace(/[^A-Z0-9]/g, "")
-        .slice(0, 8) || "AMBICA";
+        .slice(0, 8) || "ENDI";
     const uniqueSuffix = Date.now().toString(36).slice(-4).toUpperCase();
 
     const product = await prisma.$transaction(async (tx) => {

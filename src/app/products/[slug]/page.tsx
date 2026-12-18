@@ -21,14 +21,14 @@ export async function generateMetadata({
   const data = await getProductBySlugCached(slug);
 
   if (!data) {
-    return { title: "Product Not Found | AMBICA" };
+    return { title: "Product Not Found | ENDI CLOTHING" };
   }
 
   const { product } = data;
   const ogImg = product.images[0]?.url;
 
   return {
-    title: `${product.name} | AMBICA Women's Luxury`,
+    title: `${product.name} | ENDI CLOTHING Women's Luxury`,
     description: product.headline || product.description.slice(0, 160),
     openGraph: {
       title: product.name,

@@ -22,12 +22,12 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
-  title: "AMBICA — Women's Minimalist Luxury & Contemporary Couture",
+  title: "ENDI CLOTHING — Women's Minimalist Luxury & Contemporary Couture",
   description:
-    "Experience the AMBICA interactive showroom. Hand-embroidered Chanderi silks, fluid tailoring, and contemporary silhouettes crafted by master artisans.",
+    "Experience the ENDI CLOTHING interactive showroom. Hand-embroidered Chanderi silks, fluid tailoring, and contemporary silhouettes crafted by master artisans.",
   keywords: [
-    "AMBICA",
-    "AMBICA Clothing",
+    "ENDI",
+    "ENDI CLOTHING",
     "Luxury Women Fashion",
     "Chanderi Silk Kurta",
     "Contemporary Co-ords",
@@ -36,17 +36,17 @@ export const metadata: Metadata = {
     "Minimalist Fashion Showroom",
   ],
   openGraph: {
-    title: "AMBICA — Women's Minimalist Luxury & Contemporary Couture",
+    title: "ENDI CLOTHING — Women's Minimalist Luxury & Contemporary Couture",
     description:
       "Interactive mannequin showroom presenting modern silhouettes, handloom Chanderi silks, and luxury atelier designs.",
-    url: "https://ambica.fashion",
-    siteName: "AMBICA Clothing",
+    url: "https://endi.fashion",
+    siteName: "ENDI CLOTHING",
     images: [
       {
         url: "/images/branding/campaign-banner.jpg",
         width: 1600,
         height: 900,
-        alt: "AMBICA Atelier Campaign",
+        alt: "ENDI CLOTHING Atelier Campaign",
       },
     ],
     locale: "en_US",

@@ -119,7 +119,7 @@ export async function POST(req: Request) {
     // 6. Generate collision-proof unique order number
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const timePart = Date.now().toString(36).slice(-4).toUpperCase();
-    const orderNumber = `AMBICA-${new Date().getFullYear()}-${timePart}${randomSuffix}`;
+    const orderNumber = `ENDI-${new Date().getFullYear()}-${timePart}${randomSuffix}`;
 
     const formattedAddress = `${shippingAddress.addressLine1}${
       shippingAddress.addressLine2 ? `, ${shippingAddress.addressLine2}` : ""

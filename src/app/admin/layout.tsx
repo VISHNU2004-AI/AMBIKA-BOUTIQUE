@@ -88,7 +88,7 @@ export default function AdminLayout({
         <div className="bg-[#1A1A1A] border border-[#333333] p-8 sm:p-10 max-w-md w-full shadow-2xl">
           <div className="text-center mb-8">
             <span className="font-serif text-3xl tracking-[0.25em] text-[#F5F3EE] uppercase block">
-              AMBICA
+              ENDI CLOTHING
             </span>
             <span className="text-[9px] tracking-[0.4em] uppercase text-[#39FF14] font-bold block mt-1">
               ATELIER PORTAL ACCESS
@@ -155,7 +155,7 @@ export default function AdminLayout({
           <div className="flex items-center justify-between">
             <div>
               <span className="font-serif text-2xl tracking-[0.2em] text-[#F5F3EE] uppercase">
-                AMBICA
+                ENDI CLOTHING
               </span>
               <span className="block text-[8px] tracking-[0.35em] uppercase text-[#39FF14] font-bold">
                 ADMIN ATELIER
@@ -249,7 +249,7 @@ export default function AdminLayout({
       <div className="md:hidden bg-[#161616] border-b border-[#2A2A2A] px-4 py-3 flex items-center justify-between sticky top-0 z-40">
         <div>
           <span className="font-serif text-xl tracking-[0.2em] text-[#F5F3EE] uppercase">
-            AMBICA
+            ENDI CLOTHING
           </span>
           <span className="block text-[8px] tracking-[0.35em] uppercase text-[#39FF14] font-bold">
             ADMIN ATELIER

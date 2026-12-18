@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Truck, RotateCcw, ShieldCheck, Clock, HelpCircle } from "lucide-react";
 
 export const metadata = {
-  title: "Shipping & Complimentary Returns | AMBICA Luxury Fashion",
+  title: "Shipping & Complimentary Returns | ENDI CLOTHING Luxury Fashion",
   description: "Express air delivery, doorstep size exchange, and insured shipping policies.",
 };
 
@@ -19,7 +19,7 @@ export default function ShippingReturnsPage() {
           Shipping, Delivery & Returns
         </h1>
         <p className="text-xs sm:text-sm text-[#555555] mt-2 font-light max-w-xl leading-relaxed">
-          At AMBICA, every silhouette is hand-checked by master craftsmen, packaged in breathable protective dust bags, and delivered via express insured air courier.
+          At ENDI CLOTHING, every silhouette is hand-checked by master craftsmen, packaged in breathable protective dust bags, and delivered via express insured air courier.
         </p>
       </div>
 
@@ -105,10 +105,10 @@ export default function ShippingReturnsPage() {
 
           <ol className="list-decimal pl-5 space-y-3 text-[#555555] leading-relaxed">
             <li>
-              <strong>Initiation:</strong> Notify our concierge within 7 calendar days of delivery via WhatsApp (+91 98200 12345) or email (<code className="text-[#111111]">concierge@ambica.fashion</code>) with your Order Reference.
+              <strong>Initiation:</strong> Notify our concierge within 7 calendar days of delivery via WhatsApp (+91 98200 12345) or email (<code className="text-[#111111]">concierge@endi.fashion</code>) with your Order Reference.
             </li>
             <li>
-              <strong>Garment Condition:</strong> Garments must be unworn, unwashed, unaltered, and accompanied by all original AMBICA tags, brand ribbons, and dust bags intact.
+              <strong>Garment Condition:</strong> Garments must be unworn, unwashed, unaltered, and accompanied by all original ENDI CLOTHING tags, brand ribbons, and dust bags intact.
             </li>
             <li>
               <strong>Complimentary Reverse Pickup:</strong> Our BlueDart logistics partner will schedule a convenient pickup from your delivery address at no extra cost.

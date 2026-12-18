@@ -8,9 +8,9 @@ export default function AdminSettingsPage() {
     announcementBar: "",
     freeShippingThreshold: "5000",
     standardShippingFee: "250",
-    contactEmail: "concierge@ambica.fashion",
+    contactEmail: "concierge@endi.fashion",
     contactPhone: "+91 98200 12345",
-    boutiqueAddress: "AMBICA Atelier & Showroom, 14 Kala Ghoda, Fort, Mumbai 400001",
+    boutiqueAddress: "ENDI CLOTHING Atelier & Showroom, 14 Kala Ghoda, Fort, Mumbai 400001",
   });
 
   const [isLoading, setIsLoading] = useState(true);

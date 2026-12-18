@@ -476,7 +476,7 @@ export default function AdminProductsPage() {
             Garments & Silhouettes
           </h1>
           <p className="text-xs text-[#888888] mt-1">
-            Create, edit, publish, upload lookbook imagery, and manage stock across all AMBICA couture pieces.
+            Create, edit, publish, upload lookbook imagery, and manage stock across all ENDI CLOTHING couture pieces.
           </p>
         </div>
 

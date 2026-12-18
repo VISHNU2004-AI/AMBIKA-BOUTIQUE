@@ -121,6 +121,37 @@ if (isPostgres && syncDb) {
       }
       console.log("Inline media migration complete.");
     }
+
+    // Ensure StoreSetting branding reflects ENDI CLOTHING
+    const brandSettingUpdates = [
+      {
+        key: "neonTickerText",
+        oldFragment: "AMBICA",
+        newValue:
+          "ENDI CLOTHING — MADE TO BE WORN • DISCOVER THE COLLECTION • NEW SEASON / NEW STORIES • TIMELESS CRAFT & MODERN SILHOUETTES • COMPLIMENTARY EXPRESS SHIPPING ACROSS INDIA",
+      },
+      {
+        key: "contactEmail",
+        oldFragment: "ambica.fashion",
+        newValue: "concierge@endi.fashion",
+      },
+      {
+        key: "boutiqueAddress",
+        oldFragment: "AMBICA",
+        newValue: "ENDI CLOTHING Atelier & Showroom, 14 Kala Ghoda, Fort, Mumbai 400001",
+      },
+    ];
+    for (const item of brandSettingUpdates) {
+      const existingSetting = await prisma.storeSetting.findUnique({
+        where: { key: item.key },
+      });
+      if (existingSetting && existingSetting.value.includes(item.oldFragment)) {
+        await prisma.storeSetting.update({
+          where: { key: item.key },
+          data: { value: item.newValue },
+        });
+      }
+    }
   } finally {
     await prisma.$disconnect();
   }

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { ArrowRight, Sparkles, Award, Shield } from "lucide-react";
 
 export const metadata = {
-  title: "About AMBICA — The Atelier & Craftsmanship Philosophy",
+  title: "About ENDI CLOTHING — The Atelier & Craftsmanship Philosophy",
   description:
-    "Discover the house of AMBICA. Noble natural textiles, master handloom Chanderi silks, and minimalist Indian couture.",
+    "Discover the house of ENDI CLOTHING. Noble natural textiles, master handloom Chanderi silks, and minimalist Indian couture.",
 };
 
 export default function AboutPage() {
@@ -16,7 +16,7 @@ export default function AboutPage() {
       <div className="relative w-full h-[360px] sm:h-[480px] bg-[#111111] overflow-hidden border-b border-[#D6D2CA]">
         <Image
           src="/images/branding/campaign-banner.jpg"
-          alt="AMBICA Atelier Craft"
+          alt="ENDI CLOTHING Atelier Craft"
           fill
           priority
           sizes="100vw"
@@ -25,7 +25,7 @@ export default function AboutPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-end">
           <div className="max-w-[1600px] w-full mx-auto px-4 sm:px-8 pb-14 text-white">
             <span className="text-[10px] tracking-[0.35em] uppercase text-[#39FF14] block mb-2 font-bold">
-              HOUSE OF AMBICA
+              HOUSE OF ENDI CLOTHING
             </span>
             <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-wide">
               The Architecture of Quiet Luxury
@@ -48,7 +48,7 @@ export default function AboutPage() {
               Born in Kala Ghoda, Rooted in Handloom Sanctuaries
             </h2>
             <p className="text-xs sm:text-sm text-[#555555] leading-relaxed font-light">
-              AMBICA was established in Mumbai's historic arts district with a singular vision: to dismantle the excess of traditional bridal wear while elevating the peerless subtlety of Indian textile artistry.
+              ENDI CLOTHING was established in Mumbai's historic arts district with a singular vision: to dismantle the excess of traditional bridal wear while elevating the peerless subtlety of Indian textile artistry.
             </p>
             <p className="text-xs sm:text-sm text-[#555555] leading-relaxed font-light">
               Each garment is conceived not as seasonal fashion, but as a wearable chronicle of Indian weavers, dyers, and master tailors whose lineages span centuries.
@@ -118,7 +118,7 @@ export default function AboutPage() {
             VISIT OUR SPACES
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl text-[#F5F3EE]">
-            Experience AMBICA in Person
+            Experience ENDI CLOTHING in Person
           </h2>
           <p className="text-xs sm:text-sm text-[#AAAAAA] max-w-lg mx-auto font-light leading-relaxed">
             Our atelier showrooms in Mumbai and New Delhi welcome private consultations, personalized bespoke fittings, and archival previews.

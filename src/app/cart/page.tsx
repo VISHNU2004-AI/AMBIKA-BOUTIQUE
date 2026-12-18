@@ -310,7 +310,7 @@ export default function CartPage() {
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="e.g. AMBICA10"
+                    placeholder="e.g. ENDI10"
                     className="bg-white border border-r-0 border-[#D6D2CA] px-3 py-2 text-xs uppercase w-full focus:outline-none focus:border-[#111111]"
                   />
                   <button
@@ -328,7 +328,7 @@ export default function CartPage() {
               )}
 
               <p className="text-[10px] text-[#888888] mt-2">
-                Try codes: <code className="bg-white px-1 font-bold">AMBICA10</code> (10% off) or <code className="bg-white px-1 font-bold">FIRSTBUY</code> (15% off)
+                Try codes: <code className="bg-white px-1 font-bold">ENDI10</code> (10% off) or <code className="bg-white px-1 font-bold">FIRSTBUY</code> (15% off)
               </p>
             </div>
 

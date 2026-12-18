@@ -31,7 +31,7 @@ export default function CheckoutPage() {
   // Customer & Shipping Form state
   const [formData, setFormData] = useState({
     name: "Aanya Sharma",
-    email: "client@ambica.fashion",
+    email: "client@endi.fashion",
     phone: "9811122334",
     addressLine1: "Penthouse 12B, Lodha Bellissimo",
     addressLine2: "N.M. Joshi Marg, Mahalaxmi",

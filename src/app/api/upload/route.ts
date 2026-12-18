@@ -32,7 +32,7 @@ async function uploadToCloudinary(
   apiSecret: string
 ): Promise<string> {
   const timestamp = Math.floor(Date.now() / 1000).toString();
-  const folder = "ambica-products";
+  const folder = "endi-products";
   const signaturePayload = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
   const signature = crypto
     .createHash("sha1")

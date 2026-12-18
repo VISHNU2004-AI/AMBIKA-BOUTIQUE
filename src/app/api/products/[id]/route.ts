@@ -169,7 +169,7 @@ export async function PUT(
           finalSlug
             .toUpperCase()
             .replace(/[^A-Z0-9]/g, "")
-            .slice(0, 8) || "AMBICA";
+            .slice(0, 8) || "ENDI";
         const suffix = id.slice(-4).toUpperCase();
 
         for (const s of body.sizes as { size: string; stock: number }[]) {

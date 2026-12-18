@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🌸 Seeding AMBICA Luxury Fashion database...");
+  console.log("🌸 Seeding ENDI CLOTHING Luxury Fashion database...");
 
   // Clean existing data
   await prisma.orderItem.deleteMany();
@@ -23,8 +23,8 @@ async function main() {
   // 1. Users
   const admin = await prisma.user.create({
     data: {
-      email: "admin@ambica.fashion",
-      name: "AMBICA Creative Director",
+      email: "admin@endi.fashion",
+      name: "ENDI CLOTHING Creative Director",
       phone: "+91 98200 12345",
       passwordHash: "Vishnu2004",
       role: "ADMIN",
@@ -33,7 +33,7 @@ async function main() {
 
   const customer = await prisma.user.create({
     data: {
-      email: "client@ambica.fashion",
+      email: "client@endi.fashion",
       name: "Aanya Sharma",
       phone: "+91 98111 22334",
       passwordHash: "client123",
@@ -368,13 +368,6 @@ async function main() {
   await prisma.coupon.createMany({
     data: [
       {
-        code: "AMBICA10",
-        discountType: "PERCENT",
-        discountValue: 10,
-        minOrderValue: 2000,
-        isActive: true,
-      },
-      {
         code: "ENDI10",
         discountType: "PERCENT",
         discountValue: 10,
@@ -403,7 +396,7 @@ async function main() {
     {
       key: "neonTickerText",
       value:
-        "AMBICA — MADE TO BE WORN • DISCOVER THE COLLECTION • NEW SEASON / NEW STORIES • TIMELESS CRAFT & MODERN SILHOUETTES • COMPLIMENTARY EXPRESS SHIPPING ACROSS INDIA",
+        "ENDI CLOTHING — MADE TO BE WORN • DISCOVER THE COLLECTION • NEW SEASON / NEW STORIES • TIMELESS CRAFT & MODERN SILHOUETTES • COMPLIMENTARY EXPRESS SHIPPING ACROSS INDIA",
       description: "Neon-green horizontal marquee ticker messages",
     },
     {
@@ -433,7 +426,7 @@ async function main() {
     },
     {
       key: "contactEmail",
-      value: "concierge@ambica.fashion",
+      value: "concierge@endi.fashion",
       description: "Store customer care email",
     },
     {
@@ -443,7 +436,7 @@ async function main() {
     },
     {
       key: "boutiqueAddress",
-      value: "AMBICA Atelier & Showroom, 14 Kala Ghoda, Fort, Mumbai 400001",
+      value: "ENDI CLOTHING Atelier & Showroom, 14 Kala Ghoda, Fort, Mumbai 400001",
       description: "Physical showroom address",
     },
   ];
@@ -468,10 +461,10 @@ async function main() {
   if (lilac && navy) {
     const order1 = await prisma.order.create({
       data: {
-        orderNumber: "AMBICA-2026-9041",
+        orderNumber: "ENDI-2026-9041",
         userId: customer.id,
         customerName: "Aanya Sharma",
-        customerEmail: "client@ambica.fashion",
+        customerEmail: "client@endi.fashion",
         customerPhone: "+91 98111 22334",
         shippingAddress:
           "Penthouse 12B, Lodha Bellissimo, N.M. Joshi Marg, Mahalaxmi, Mumbai, Maharashtra 400011",
@@ -484,7 +477,7 @@ async function main() {
         orderStatus: "PROCESSING",
         trackingNumber: "DEL-9041-IN",
         trackingCourier: "BlueDart Express",
-        notes: "Gift packaging requested with handwritten AMBICA calligraphy note.",
+        notes: "Gift packaging requested with handwritten ENDI CLOTHING calligraphy note.",
       },
     });
 
@@ -505,7 +498,7 @@ async function main() {
 
     const order2 = await prisma.order.create({
       data: {
-        orderNumber: "AMBICA-2026-9042",
+        orderNumber: "ENDI-2026-9042",
         customerName: "Rhea Kapur",
         customerEmail: "rhea.kapur@gmail.com",
         customerPhone: "+91 99201 55667",

@@ -537,7 +537,7 @@ export default function ProductDetailClient({
               {activeAccordion === "silhouette" && (
                 <div className="pb-4 text-[#555555] font-light leading-relaxed whitespace-pre-line">
                   {product.details ||
-                    "• Tailored fit through shoulders with fluid sweep\n• Fully lined in breathable mulmul cotton\n• Master pattern drafted by AMBICA ateliers"}
+                    "• Tailored fit through shoulders with fluid sweep\n• Fully lined in breathable mulmul cotton\n• Master pattern drafted by ENDI CLOTHING ateliers"}
                 </div>
               )}
             </div>
@@ -616,7 +616,7 @@ export default function ProductDetailClient({
               ✕
             </button>
             <span className="text-[10px] tracking-[0.3em] uppercase text-[#777777] block mb-1">
-              AMBICA SIZE CHARTS
+              ENDI CLOTHING SIZE CHARTS
             </span>
             <h3 className="font-serif text-2xl text-[#111111] mb-4">
               Body Measurement Guide (Inches)
