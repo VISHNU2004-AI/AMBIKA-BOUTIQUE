@@ -1,11 +1,11 @@
 import React from "react";
-import prisma from "@/lib/prisma";
+import { getShopCatalogData } from "@/lib/catalog-cache";
 import ProductCard from "@/components/products/ProductCard";
 import ShopFilterBar from "@/components/shop/ShopFilterBar";
 import Link from "next/link";
 import { Filter, SlidersHorizontal, X } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface ShopPageProps {
   searchParams: Promise<{
@@ -27,76 +27,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const size = params.size;
   const priceRange = params.price;
 
-  // Build Prisma where query
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const where: any = {
-    isPublished: true,
-  };
-
-  if (categorySlug) {
-    where.category = { slug: categorySlug };
-  }
-
-  if (collectionSlug) {
-    where.collection = { slug: collectionSlug };
-  }
-
-  if (search) {
-    where.OR = [
-      { name: { contains: search } },
-      { description: { contains: search } },
-      { headline: { contains: search } },
-    ];
-  }
-
-  if (size) {
-    where.variants = {
-      some: {
-        size: size,
-        stock: { gt: 0 },
-      },
-    };
-  }
-
-  if (priceRange === "under-5000") {
-    where.basePrice = { lte: 5000 };
-  } else if (priceRange === "5000-10000") {
-    where.basePrice = { gte: 5000, lte: 10000 };
-  } else if (priceRange === "above-10000") {
-    where.basePrice = { gte: 10000 };
-  }
-
-  // Determine Order By
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let orderBy: any = { createdAt: "desc" };
-  if (sort === "price-asc") {
-    orderBy = { basePrice: "asc" };
-  } else if (sort === "price-desc") {
-    orderBy = { basePrice: "desc" };
-  } else if (sort === "featured") {
-    orderBy = [{ isFeatured: "desc" }, { showroomOrder: "asc" }];
-  }
-
-  const [products, categories, collections] = await Promise.all([
-    prisma.product.findMany({
-      where,
-      orderBy,
-      include: {
-        images: { orderBy: { displayOrder: "asc" } },
-        variants: { orderBy: { size: "asc" } },
-        category: true,
-        collection: true,
-      },
-    }),
-    prisma.category.findMany({
-      include: {
-        _count: { select: { products: true } },
-      },
-    }),
-    prisma.collection.findMany({
-      where: { isPublished: true },
-    }),
-  ]);
+  const { products, categories, collections } = await getShopCatalogData({
+    categorySlug,
+    collectionSlug,
+    sort,
+    search,
+    size,
+    priceRange,
+  });
 
   const hasActiveFilters = Boolean(
     categorySlug || collectionSlug || search || size || priceRange

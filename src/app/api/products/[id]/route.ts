@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { revalidateCatalog } from "@/lib/catalog-cache";
+import { normalizeImageUrl } from "@/lib/media";
 
 export async function GET(
   req: Request,
@@ -70,6 +71,15 @@ export async function PUT(
       }
     }
 
+    const normalizedFront =
+      body.frontImage !== undefined
+        ? await normalizeImageUrl(body.frontImage)
+        : undefined;
+    const normalizedBack =
+      body.backImage !== undefined
+        ? await normalizeImageUrl(body.backImage)
+        : undefined;
+
     const product = await prisma.$transaction(async (tx) => {
       const updated = await tx.product.update({
         where: { id },
@@ -118,15 +128,15 @@ export async function PUT(
         },
       });
 
-      if (body.frontImage !== undefined) {
+      if (normalizedFront !== undefined) {
         await tx.productImage.deleteMany({
           where: { productId: id, isFront: true },
         });
-        if (body.frontImage?.trim()) {
+        if (normalizedFront) {
           await tx.productImage.create({
             data: {
               productId: id,
-              url: body.frontImage.trim(),
+              url: normalizedFront,
               alt: `${updated.name} - Front View`,
               isFront: true,
               isBack: false,
@@ -136,15 +146,15 @@ export async function PUT(
         }
       }
 
-      if (body.backImage !== undefined) {
+      if (normalizedBack !== undefined) {
         await tx.productImage.deleteMany({
           where: { productId: id, isBack: true },
         });
-        if (body.backImage?.trim()) {
+        if (normalizedBack) {
           await tx.productImage.create({
             data: {
               productId: id,
-              url: body.backImage.trim(),
+              url: normalizedBack,
               alt: `${updated.name} - Back View`,
               isFront: false,
               isBack: true,
@@ -198,7 +208,7 @@ export async function PUT(
       });
     });
 
-    revalidatePath("/", "layout");
+    revalidateCatalog();
 
     return NextResponse.json({ success: true, product });
   } catch (error) {
@@ -229,7 +239,7 @@ export async function PATCH(
       data,
     });
 
-    revalidatePath("/", "layout");
+    revalidateCatalog();
 
     return NextResponse.json({ success: true, product });
   } catch (error) {
@@ -284,7 +294,7 @@ export async function DELETE(
       });
     });
 
-    revalidatePath("/", "layout");
+    revalidateCatalog();
 
     return NextResponse.json({
       success: true,

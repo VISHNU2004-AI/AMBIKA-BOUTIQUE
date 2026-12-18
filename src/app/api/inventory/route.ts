@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { revalidateCatalog } from "@/lib/catalog-cache";
 
 export async function GET() {
   try {
@@ -44,7 +44,7 @@ export async function PUT(req: Request) {
       data: { stock: Math.max(0, parseInt(stock, 10)) },
     });
 
-    revalidatePath("/", "layout");
+    revalidateCatalog();
 
     return NextResponse.json({ success: true, variant: updated });
   } catch (error) {

@@ -1,12 +1,12 @@
 import React from "react";
-import prisma from "@/lib/prisma";
+import { getProductBySlugCached } from "@/lib/catalog-cache";
 import { notFound } from "next/navigation";
 import ProductDetailClient, {
   FullProduct,
 } from "@/components/products/ProductDetailClient";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface ProductPageProps {
   params: Promise<{
@@ -18,14 +18,14 @@ export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: { images: true },
-  });
+  const data = await getProductBySlugCached(slug);
 
-  if (!product) {
+  if (!data) {
     return { title: "Product Not Found | AMBICA" };
   }
+
+  const { product } = data;
+  const ogImg = product.images[0]?.url;
 
   return {
     title: `${product.name} | AMBICA Women's Luxury`,
@@ -33,7 +33,7 @@ export async function generateMetadata({
     openGraph: {
       title: product.name,
       description: product.description.slice(0, 160),
-      images: product.images[0]?.url ? [{ url: product.images[0].url }] : [],
+      images: ogImg && !ogImg.startsWith("data:") ? [{ url: ogImg }] : [],
     },
   };
 }
@@ -41,37 +41,13 @@ export async function generateMetadata({
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
 
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: {
-      images: { orderBy: { displayOrder: "asc" } },
-      variants: { orderBy: { size: "asc" } },
-      category: { select: { name: true, slug: true } },
-      collection: { select: { name: true, slug: true } },
-    },
-  });
+  const data = await getProductBySlugCached(slug);
 
-  if (!product) {
+  if (!data) {
     notFound();
   }
 
-  // Fetch related products
-  const relatedProducts = await prisma.product.findMany({
-    where: {
-      isPublished: true,
-      NOT: { id: product.id },
-      OR: [
-        { categoryId: product.categoryId },
-        { collectionId: product.collectionId },
-      ],
-    },
-    take: 4,
-    include: {
-      images: { orderBy: { displayOrder: "asc" } },
-      variants: { orderBy: { size: "asc" } },
-      category: true,
-    },
-  });
+  const { product, relatedProducts } = data;
 
   return (
     <ProductDetailClient

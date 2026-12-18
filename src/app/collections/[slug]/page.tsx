@@ -1,11 +1,11 @@
 import React from "react";
-import prisma from "@/lib/prisma";
+import { getCollectionBySlugCached } from "@/lib/catalog-cache";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import ProductCard from "@/components/products/ProductCard";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface CollectionPageProps {
   params: Promise<{
@@ -16,30 +16,13 @@ interface CollectionPageProps {
 export default async function CollectionPage({ params }: CollectionPageProps) {
   const { slug } = await params;
 
-  const collection = await prisma.collection.findUnique({
-    where: { slug },
-    include: {
-      products: {
-        where: { isPublished: true },
-        include: {
-          images: { orderBy: { displayOrder: "asc" } },
-          variants: { orderBy: { size: "asc" } },
-          category: true,
-        },
-      },
-    },
-  });
+  const data = await getCollectionBySlugCached(slug);
 
-  if (!collection) {
+  if (!data) {
     notFound();
   }
 
-  const otherCollections = await prisma.collection.findMany({
-    where: {
-      isPublished: true,
-      NOT: { id: collection.id },
-    },
-  });
+  const { collection, otherCollections } = data;
 
   return (
     <div className="bg-[#F5F3EE] min-h-screen">

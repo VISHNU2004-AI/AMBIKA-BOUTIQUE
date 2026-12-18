@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { getCategoriesCached, revalidateCatalog } from "@/lib/catalog-cache";
 
 export async function GET() {
   try {
-    const categories = await prisma.category.findMany({
-      orderBy: { displayOrder: "asc" },
-      include: {
-        _count: {
-          select: { products: { where: { isPublished: true } } },
-        },
-      },
-    });
+    const categories = await getCategoriesCached();
 
-    return NextResponse.json({ success: true, categories });
+    return NextResponse.json(
+      { success: true, categories },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (error) {
     console.error("Categories GET error:", error);
     return NextResponse.json(
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
       },
     });
 
-    revalidatePath("/", "layout");
+    revalidateCatalog();
 
     return NextResponse.json({ success: true, category });
   } catch (error) {

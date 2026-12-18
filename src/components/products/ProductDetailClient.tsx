@@ -122,7 +122,22 @@ export default function ProductDetailClient({
 
   const handleBuyNow = () => {
     if (!activeVariant || currentStock <= 0) return;
-    handleAddToCart();
+    addToCart(
+      {
+        productId: product.id,
+        productSlug: product.slug,
+        productName: product.name,
+        productImage:
+          product.images[0]?.url || "/images/products/lilac-chanderi-front.jpg",
+        variantId: activeVariant.id,
+        size: activeVariant.size,
+        color: activeVariant.color,
+        unitPrice: product.salePrice || product.basePrice,
+        quantity,
+        maxStock: activeVariant.stock,
+      },
+      { openDrawer: false }
+    );
     router.push("/checkout");
   };
 

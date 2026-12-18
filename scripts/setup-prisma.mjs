@@ -92,6 +92,35 @@ if (isPostgres && syncDb) {
         `PostgreSQL already contains ${categoryCount} categories. Skipping seed.`
       );
     }
+
+    // Migrate any oversized inline data:image/... strings into MediaAsset for CDN caching
+    const DATA_URI_REGEX = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/;
+    const inlineImages = await prisma.productImage.findMany({
+      where: { url: { startsWith: "data:image/" } },
+      select: { id: true, url: true },
+    });
+    if (inlineImages.length > 0) {
+      console.log(
+        `Migrating ${inlineImages.length} inline ProductImage assets to MediaAsset...`
+      );
+      for (const img of inlineImages) {
+        const match = DATA_URI_REGEX.exec(img.url);
+        if (!match) continue;
+        const asset = await prisma.mediaAsset.create({
+          data: {
+            mimeType: match[1],
+            data: match[2],
+            size: Math.floor((match[2].length * 3) / 4),
+          },
+          select: { id: true },
+        });
+        await prisma.productImage.update({
+          where: { id: img.id },
+          data: { url: `/api/media/${asset.id}` },
+        });
+      }
+      console.log("Inline media migration complete.");
+    }
   } finally {
     await prisma.$disconnect();
   }

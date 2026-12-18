@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 interface ShopFilterBarProps {
@@ -18,6 +18,7 @@ export default function ShopFilterBar({
 }: ShopFilterBarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
 
   const handleFilterChange = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams?.toString() || "");
@@ -37,11 +38,17 @@ export default function ShopFilterBar({
     }
 
     const queryString = params.toString();
-    router.push(`/shop${queryString ? `?${queryString}` : ""}`);
+    startTransition(() => {
+      router.push(`/shop${queryString ? `?${queryString}` : ""}`);
+    });
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3 text-xs">
+    <div
+      className={`flex flex-wrap items-center gap-3 text-xs transition-opacity ${
+        isPending ? "opacity-60 pointer-events-none" : "opacity-100"
+      }`}
+    >
       {/* Price Filter dropdown */}
       <div className="relative">
         <select

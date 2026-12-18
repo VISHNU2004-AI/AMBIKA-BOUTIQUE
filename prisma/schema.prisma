@@ -38,6 +38,8 @@ model Address {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Category {
@@ -48,6 +50,8 @@ model Category {
   image        String?
   displayOrder Int       @default(0)
   products     Product[]
+
+  @@index([displayOrder])
 }
 
 model Collection {
@@ -59,6 +63,8 @@ model Collection {
   isPublished  Boolean   @default(true)
   displayOrder Int       @default(0)
   products     Product[]
+
+  @@index([isPublished, displayOrder])
 }
 
 model Product {
@@ -85,6 +91,12 @@ model Product {
   images        ProductImage[]
   orderItems    OrderItem[]
   wishlistItems WishlistItem[]
+
+  @@index([isPublished, inShowroom, showroomOrder])
+  @@index([categoryId, isPublished])
+  @@index([collectionId, isPublished])
+  @@index([isFeatured, isPublished])
+  @@index([createdAt])
 }
 
 model ProductVariant {
@@ -99,6 +111,9 @@ model ProductVariant {
   product         Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
   cartItems       CartItem[]
   orderItems      OrderItem[]
+
+  @@index([productId, size])
+  @@index([stock])
 }
 
 model ProductImage {
@@ -110,6 +125,16 @@ model ProductImage {
   isBack       Boolean  @default(false)
   displayOrder Int      @default(0)
   product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, displayOrder])
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  mimeType  String
+  data      String
+  size      Int
+  createdAt DateTime @default(now())
 }
 
 model CartItem {
@@ -157,6 +182,9 @@ model Order {
   updatedAt       DateTime    @updatedAt
   user            User?       @relation(fields: [userId], references: [id])
   items           OrderItem[]
+
+  @@index([customerEmail, createdAt])
+  @@index([orderStatus, createdAt])
 }
 
 model OrderItem {
@@ -174,6 +202,9 @@ model OrderItem {
   order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product      Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
 }
 
 model Coupon {

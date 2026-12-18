@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import crypto from "crypto";
 import path from "path";
+import prisma from "@/lib/prisma";
 
 const MIME_BY_EXT: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -143,19 +144,27 @@ export async function POST(request: Request) {
         });
       } catch (fsErr) {
         console.warn(
-          "Local filesystem write unavailable, falling back to inline data URI:",
+          "Local filesystem write unavailable, storing in MediaAsset table:",
           fsErr
         );
       }
     }
 
-    // 3. Read-only serverless fallback (Vercel without external object storage)
-    const dataUrl = `data:${mimeType};base64,${buffer.toString("base64")}`;
+    // 3. Serverless CDN-cached MediaAsset storage (keeps pages/JSON tiny)
+    const asset = await prisma.mediaAsset.create({
+      data: {
+        mimeType,
+        data: buffer.toString("base64"),
+        size: buffer.length,
+      },
+      select: { id: true },
+    });
+
     return NextResponse.json({
       success: true,
-      url: dataUrl,
+      url: `/api/media/${asset.id}`,
       fileName,
-      storage: "inline",
+      storage: "database-cdn",
     });
   } catch (error) {
     console.error("Image upload API error:", error);

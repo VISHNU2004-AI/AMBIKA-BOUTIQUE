@@ -2,12 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Search, ShoppingBag, Heart, User, Menu, X, ArrowRight } from "lucide-react";
 import { useCartWishlist } from "@/context/CartWishlistContext";
 
 export default function Header() {
   const pathname = usePathname();
+  const router = useRouter();
   const { cartCount, wishlist, setIsCartOpen } = useCartWishlist();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -16,7 +17,7 @@ export default function Header() {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      window.location.href = `/shop?search=${encodeURIComponent(searchQuery.trim())}`;
+      router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchOpen(false);
     }
   };
@@ -31,7 +32,7 @@ export default function Header() {
       </div>
 
       {/* Main Luxury Header */}
-      <header className="sticky top-0 z-40 bg-[#F5F3EE]/95 backdrop-blur-md border-b border-[#D6D2CA] transition-all duration-200">
+      <header className="sticky top-0 z-40 bg-[#F5F3EE] border-b border-[#D6D2CA]">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-8 h-20 flex items-center justify-between">
           
           {/* Left Navigation (Desktop) */}
@@ -227,10 +228,10 @@ export default function Header() {
                     type="button"
                     onClick={() => {
                       setSearchQuery(term);
-                      window.location.href = `/shop?search=${encodeURIComponent(term)}`;
+                      router.push(`/shop?search=${encodeURIComponent(term)}`);
                       setSearchOpen(false);
                     }}
-                    className="border border-[#D6D2CA] px-2.5 py-1 text-[11px] hover:border-[#111111] hover:text-[#111111] transition-colors bg-[#EAE7E0]/50"
+                    className="border border-[#D6D2CA] px-2.5 py-1 text-[11px] hover:border-[#111111] hover:text-[#111111] transition-colors bg-[#EAE7E0]/50 cursor-pointer"
                   >
                     {term}
                   </button>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { revalidateCatalog } from "@/lib/catalog-cache";
 
 export async function GET() {
   try {
@@ -95,7 +95,7 @@ export async function PUT(req: Request) {
       });
     }
 
-    revalidatePath("/", "layout");
+    revalidateCatalog();
 
     return NextResponse.json({ success: true, message: "Showroom updated" });
   } catch (error) {

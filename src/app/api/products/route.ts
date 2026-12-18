@@ -1,14 +1,27 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { getPublishedProducts, revalidateCatalog } from "@/lib/catalog-cache";
+import { normalizeImageUrl } from "@/lib/media";
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const category = searchParams.get("category");
-    const showroom = searchParams.get("showroom");
+    const category = searchParams.get("category") || undefined;
+    const showroom = searchParams.get("showroom") === "true";
     const includeUnpublished = searchParams.get("includeUnpublished") === "true";
     const search = searchParams.get("search")?.trim();
+
+    if (!includeUnpublished && !search) {
+      const products = await getPublishedProducts(category, showroom);
+      return NextResponse.json(
+        { success: true, products },
+        {
+          headers: {
+            "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+          },
+        }
+      );
+    }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const where: any = {};
@@ -21,7 +34,7 @@ export async function GET(req: Request) {
       where.category = { slug: category };
     }
 
-    if (showroom === "true") {
+    if (showroom) {
       where.inShowroom = true;
     }
 
@@ -111,6 +124,9 @@ export async function POST(req: Request) {
       ? `${baseSlug}-${Date.now().toString(36)}`
       : baseSlug;
 
+    const normalizedFront = await normalizeImageUrl(frontImage);
+    const normalizedBack = await normalizeImageUrl(backImage);
+
     const defaultSizes: { size: string; stock: number }[] =
       Array.isArray(sizes) && sizes.length > 0
         ? sizes
@@ -149,11 +165,11 @@ export async function POST(req: Request) {
         },
       });
 
-      if (frontImage?.trim()) {
+      if (normalizedFront) {
         await tx.productImage.create({
           data: {
             productId: created.id,
-            url: frontImage.trim(),
+            url: normalizedFront,
             alt: `${name.trim()} - Front View`,
             isFront: true,
             isBack: false,
@@ -162,11 +178,11 @@ export async function POST(req: Request) {
         });
       }
 
-      if (backImage?.trim()) {
+      if (normalizedBack) {
         await tx.productImage.create({
           data: {
             productId: created.id,
-            url: backImage.trim(),
+            url: normalizedBack,
             alt: `${name.trim()} - Back View`,
             isFront: false,
             isBack: true,
@@ -199,7 +215,7 @@ export async function POST(req: Request) {
       });
     });
 
-    revalidatePath("/", "layout");
+    revalidateCatalog();
 
     return NextResponse.json({ success: true, product });
   } catch (error) {

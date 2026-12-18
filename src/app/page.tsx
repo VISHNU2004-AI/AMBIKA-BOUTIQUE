@@ -2,88 +2,22 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Sparkles, Shield, Clock, Award } from "lucide-react";
-import prisma from "@/lib/prisma";
+import { getHomePageData } from "@/lib/catalog-cache";
 import InteractiveShowroom, {
   ShowroomProduct,
 } from "@/components/showroom/InteractiveShowroom";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
-  // Fetch showroom products from Prisma
-  const showroomRaw = await prisma.product.findMany({
-    where: {
-      inShowroom: true,
-      isPublished: true,
-    },
-    orderBy: {
-      showroomOrder: "asc",
-    },
-    include: {
-      images: {
-        orderBy: {
-          displayOrder: "asc",
-        },
-      },
-      variants: {
-        orderBy: {
-          size: "asc",
-        },
-      },
-      category: {
-        select: {
-          name: true,
-          slug: true,
-        },
-      },
-      collection: {
-        select: {
-          name: true,
-          slug: true,
-        },
-      },
-    },
-  });
-
-  // Fetch store settings for neon ticker and announcements
-  const tickerSetting = await prisma.storeSetting.findUnique({
-    where: { key: "neonTickerText" },
-  });
-  const speedSetting = await prisma.storeSetting.findUnique({
-    where: { key: "tickerSpeed" },
-  });
-  const activeSetting = await prisma.storeSetting.findUnique({
-    where: { key: "tickerActive" },
-  });
-
-  const tickerText = tickerSetting?.value;
-  const tickerSpeed = speedSetting ? parseInt(speedSetting.value, 10) : 35;
-  const tickerActive = activeSetting ? activeSetting.value === "true" : true;
-
-  // Fetch featured collections
-  const collections = await prisma.collection.findMany({
-    where: { isPublished: true },
-    orderBy: { displayOrder: "asc" },
-    include: {
-      products: {
-        where: { isPublished: true },
-        take: 3,
-        include: {
-          images: { take: 1 },
-        },
-      },
-    },
-  });
-
-  // Fetch categories
-  const categories = await prisma.category.findMany({
-    orderBy: { displayOrder: "asc" },
-    include: {
-      _count: {
-        select: { products: { where: { isPublished: true } } },
-      },
-    },
-  });
+  const {
+    showroomRaw,
+    tickerText,
+    tickerSpeed,
+    tickerActive,
+    collections,
+    categories,
+  } = await getHomePageData();
 
   return (
     <div className="bg-[#F5F3EE] min-h-screen">

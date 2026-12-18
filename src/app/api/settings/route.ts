@@ -1,17 +1,19 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { getSettingsMapCached, revalidateCatalog } from "@/lib/catalog-cache";
 
 export async function GET() {
   try {
-    const settings = await prisma.storeSetting.findMany();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const map: Record<string, string> = {};
-    settings.forEach((s) => {
-      map[s.key] = s.value;
-    });
+    const map = await getSettingsMapCached();
 
-    return NextResponse.json({ success: true, settings: map });
+    return NextResponse.json(
+      { success: true, settings: map },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (error) {
     return NextResponse.json(
       { success: false, error: "Failed to fetch settings" },
@@ -34,7 +36,7 @@ export async function PUT(req: Request) {
       }
     }
 
-    revalidatePath("/", "layout");
+    revalidateCatalog();
 
     return NextResponse.json({ success: true, message: "Settings saved" });
   } catch (error) {

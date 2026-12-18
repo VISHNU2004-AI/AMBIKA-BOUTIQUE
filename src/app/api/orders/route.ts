@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { revalidateCatalog } from "@/lib/catalog-cache";
 
 export async function POST(req: Request) {
   try {
@@ -115,9 +116,10 @@ export async function POST(req: Request) {
 
     const totalAmount = Math.max(0, subtotal - discountAmount + shippingFee);
 
-    // 6. Generate unique order number
+    // 6. Generate collision-proof unique order number
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const orderNumber = `AMBICA-${new Date().getFullYear()}-${randomSuffix}`;
+    const timePart = Date.now().toString(36).slice(-4).toUpperCase();
+    const orderNumber = `AMBICA-${new Date().getFullYear()}-${timePart}${randomSuffix}`;
 
     const formattedAddress = `${shippingAddress.addressLine1}${
       shippingAddress.addressLine2 ? `, ${shippingAddress.addressLine2}` : ""
@@ -125,16 +127,22 @@ export async function POST(req: Request) {
       shippingAddress.country || "India"
     }`;
 
-    // 7. Atomic transaction: create order, create items, and decrement stock
+    // 7. Atomic transaction: verify & decrement stock conditionally to prevent overselling
     const order = await prisma.$transaction(async (tx) => {
-      // Decrement inventory stock
       for (const item of items) {
-        await tx.productVariant.update({
-          where: { id: item.variantId },
+        const updated = await tx.productVariant.updateMany({
+          where: {
+            id: item.variantId,
+            stock: { gte: item.quantity },
+          },
           data: {
             stock: { decrement: item.quantity },
           },
         });
+
+        if (updated.count === 0) {
+          throw new Error("INSUFFICIENT_STOCK");
+        }
       }
 
       // Create Order
@@ -164,6 +172,8 @@ export async function POST(req: Request) {
       return newOrder;
     });
 
+    revalidateCatalog();
+
     return NextResponse.json({
       success: true,
       orderId: order.id,
@@ -171,6 +181,16 @@ export async function POST(req: Request) {
       totalAmount: order.totalAmount,
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "INSUFFICIENT_STOCK") {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "One or more selected pieces just sold out. Please review your bag.",
+        },
+        { status: 409 }
+      );
+    }
     console.error("Order creation failed", error);
     return NextResponse.json(
       { success: false, error: "Failed to place order. Please try again." },
