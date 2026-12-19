@@ -13,6 +13,10 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import ConfettiTrigger from "./ConfettiTrigger";
+import { formatOrderDateTime } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+
 interface OrderConfirmationProps {
   params: Promise<{
     orderNumber: string;
@@ -53,7 +57,9 @@ export default async function OrderConfirmationPage({
         </h1>
         <p className="text-xs sm:text-sm text-[#555555] mt-3 font-light leading-relaxed">
           Your order has been recorded in our atelier ledger under reference{" "}
-          <strong className="font-semibold text-[#111111]">{order.orderNumber}</strong>. An email confirmation has been dispatched to {order.customerEmail}.
+          <strong className="font-semibold text-[#111111]">{order.orderNumber}</strong>
+          {" "}on <strong className="text-[#111111]">{formatOrderDateTime(order.createdAt)} IST</strong>.
+          An email confirmation has been dispatched to {order.customerEmail}.
         </p>
       </div>
 
@@ -145,6 +151,11 @@ export default async function OrderConfirmationPage({
                     <h3 className="font-serif text-base text-[#111111]">
                       {item.productName}
                     </h3>
+                    {item.productCode && (
+                      <p className="text-[10px] font-mono text-[#555555]">
+                        Product Code: {item.productCode}
+                      </p>
+                    )}
                     <p className="text-[11px] text-[#666666] mt-0.5">
                       Size: {item.size} • Color: {item.color}
                     </p>

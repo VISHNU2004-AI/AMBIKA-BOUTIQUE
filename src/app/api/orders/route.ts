@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { revalidateCatalog } from "@/lib/catalog-cache";
+import { generateOrderNumber, generateTrackingNumber } from "@/lib/codes";
 
 export async function POST(req: Request) {
   try {
@@ -78,6 +79,7 @@ export async function POST(req: Request) {
         productId: dbVariant.product.id,
         variantId: dbVariant.id,
         productName: dbVariant.product.name,
+        productCode: dbVariant.product.productCode || null,
         productImage: dbVariant.product.images[0]?.url || "/images/products/lilac-chanderi-front.jpg",
         size: dbVariant.size,
         color: dbVariant.color,
@@ -116,61 +118,76 @@ export async function POST(req: Request) {
 
     const totalAmount = Math.max(0, subtotal - discountAmount + shippingFee);
 
-    // 6. Generate collision-proof unique order number
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const timePart = Date.now().toString(36).slice(-4).toUpperCase();
-    const orderNumber = `ENDI-${new Date().getFullYear()}-${timePart}${randomSuffix}`;
-
     const formattedAddress = `${shippingAddress.addressLine1}${
       shippingAddress.addressLine2 ? `, ${shippingAddress.addressLine2}` : ""
     }, ${shippingAddress.city}, ${shippingAddress.state} - ${shippingAddress.postalCode}, ${
       shippingAddress.country || "India"
     }`;
 
-    // 7. Atomic transaction: verify & decrement stock conditionally to prevent overselling
-    const order = await prisma.$transaction(async (tx) => {
-      for (const item of items) {
-        const updated = await tx.productVariant.updateMany({
-          where: {
-            id: item.variantId,
-            stock: { gte: item.quantity },
-          },
-          data: {
-            stock: { decrement: item.quantity },
-          },
+    // 6. Atomic transaction with auto-generated sequential order number (retry on collision)
+    let order = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        order = await prisma.$transaction(async (tx) => {
+          const orderNumber = await generateOrderNumber(tx, attempt);
+          const trackingNumber = generateTrackingNumber(orderNumber);
+
+          for (const item of items) {
+            const updated = await tx.productVariant.updateMany({
+              where: {
+                id: item.variantId,
+                stock: { gte: item.quantity },
+              },
+              data: {
+                stock: { decrement: item.quantity },
+              },
+            });
+
+            if (updated.count === 0) {
+              throw new Error("INSUFFICIENT_STOCK");
+            }
+          }
+
+          return tx.order.create({
+            data: {
+              orderNumber,
+              customerName: customerName.trim(),
+              customerEmail: customerEmail.trim(),
+              customerPhone: customerPhone.trim(),
+              shippingAddress: formattedAddress,
+              subtotal,
+              shippingFee,
+              discountAmount,
+              totalAmount,
+              paymentMethod: paymentMethod || "UPI",
+              paymentStatus: paymentMethod === "COD" ? "PENDING" : "COMPLETED",
+              orderStatus: "CONFIRMED",
+              trackingNumber,
+              trackingCourier: "BlueDart Express",
+              notes: body.notes?.trim() || null,
+              items: {
+                create: orderItemsToCreate,
+              },
+            },
+          });
         });
-
-        if (updated.count === 0) {
-          throw new Error("INSUFFICIENT_STOCK");
+        break;
+      } catch (err) {
+        const isUniqueErr =
+          typeof err === "object" &&
+          err !== null &&
+          "code" in err &&
+          (err as { code?: string }).code === "P2002";
+        if (isUniqueErr && attempt < 4) {
+          continue;
         }
+        throw err;
       }
+    }
 
-      // Create Order
-      const newOrder = await tx.order.create({
-        data: {
-          orderNumber,
-          customerName,
-          customerEmail,
-          customerPhone,
-          shippingAddress: formattedAddress,
-          subtotal,
-          shippingFee,
-          discountAmount,
-          totalAmount,
-          paymentMethod: paymentMethod || "UPI",
-          paymentStatus: paymentMethod === "COD" ? "PENDING" : "COMPLETED",
-          orderStatus: "CONFIRMED",
-          trackingNumber: `EXP-${randomSuffix}-IN`,
-          trackingCourier: "BlueDart Express",
-          notes: body.notes || null,
-          items: {
-            create: orderItemsToCreate,
-          },
-        },
-      });
-
-      return newOrder;
-    });
+    if (!order) {
+      throw new Error("ORDER_NUMBER_GENERATION_FAILED");
+    }
 
     revalidateCatalog();
 
@@ -178,6 +195,7 @@ export async function POST(req: Request) {
       success: true,
       orderId: order.id,
       orderNumber: order.orderNumber,
+      createdAt: order.createdAt,
       totalAmount: order.totalAmount,
     });
   } catch (error) {
@@ -218,7 +236,10 @@ export async function GET(req: Request) {
       },
     });
 
-    return NextResponse.json({ success: true, orders });
+    return NextResponse.json(
+      { success: true, orders },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error) {
     console.error("Fetch orders failed", error);
     return NextResponse.json(

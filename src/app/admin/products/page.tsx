@@ -17,10 +17,14 @@ import {
   Search,
   AlertCircle,
   RefreshCw,
+  Copy,
+  Download,
 } from "lucide-react";
+import { downloadCsv } from "@/lib/format";
 
 interface ProductRow {
   id: string;
+  productCode?: string | null;
   name: string;
   slug: string;
   headline?: string | null;
@@ -149,6 +153,7 @@ export default function AdminProductsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [editingProductCode, setEditingProductCode] = useState<string | null>(null);
   const [slugTouched, setSlugTouched] = useState(false);
   const [form, setForm] = useState(initialFormState);
 
@@ -255,6 +260,7 @@ export default function AdminProductsPage() {
 
   const openCreateModal = () => {
     setEditingProductId(null);
+    setEditingProductCode(null);
     setSlugTouched(false);
     setForm({
       ...initialFormState,
@@ -266,6 +272,7 @@ export default function AdminProductsPage() {
 
   const handleEditClick = (p: ProductRow) => {
     setEditingProductId(p.id);
+    setEditingProductCode(p.productCode || null);
     setSlugTouched(true);
     const front =
       p.images.find((img) => img.isFront)?.url || p.images[0]?.url || "";
@@ -412,11 +419,52 @@ export default function AdminProductsPage() {
     }
   };
 
+  const handleCopyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast("success", `Product code copied: ${code}`);
+    } catch {
+      showToast("error", "Could not copy product code.");
+    }
+  };
+
+  const handleExportCsv = () => {
+    downloadCsv(
+      `endi-products-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        "Product Code",
+        "Name",
+        "Slug",
+        "Category",
+        "Collection",
+        "Base Price",
+        "Sale Price",
+        "Total Stock",
+        "Published",
+        "Showroom",
+      ],
+      filteredProducts.map((p) => [
+        p.productCode || "",
+        p.name,
+        p.slug,
+        p.category?.name || "",
+        p.collection?.name || "",
+        p.basePrice,
+        p.salePrice || "",
+        p.variants.reduce((acc, v) => acc + v.stock, 0),
+        p.isPublished ? "Yes" : "No",
+        p.inShowroom ? "Yes" : "No",
+      ])
+    );
+    showToast("success", `Exported ${filteredProducts.length} products to CSV.`);
+  };
+
   const filteredProducts = products.filter((p) => {
     const q = searchQuery.toLowerCase().trim();
     const matchesSearch =
       !q ||
       p.name.toLowerCase().includes(q) ||
+      (p.productCode || "").toLowerCase().includes(q) ||
       p.slug.toLowerCase().includes(q) ||
       (p.category?.name || "").toLowerCase().includes(q);
 
@@ -480,8 +528,9 @@ export default function AdminProductsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           <button
+            type="button"
             onClick={() => loadData()}
             disabled={isRefreshing}
             className="border border-[#333333] bg-[#1A1A1A] hover:border-[#F5F3EE] text-[#AAAAAA] hover:text-[#F5F3EE] px-3.5 py-2.5 text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-colors"
@@ -494,6 +543,17 @@ export default function AdminProductsPage() {
           </button>
 
           <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filteredProducts.length === 0}
+            className="border border-[#39FF14]/50 bg-[#1A1A1A] hover:bg-[#39FF14] text-[#39FF14] hover:text-[#111111] px-4 py-2.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-40"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>CSV</span>
+          </button>
+
+          <button
+            type="button"
             onClick={openCreateModal}
             className="bg-[#39FF14] text-[#111111] px-5 py-2.5 text-xs tracking-wider uppercase font-bold hover:bg-[#32e012] transition-colors flex items-center gap-2 cursor-pointer shadow-lg shadow-[#39FF14]/10"
           >
@@ -548,7 +608,7 @@ export default function AdminProductsPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search products by name, slug, or category..."
+              placeholder="Search products by code, name, slug, or category..."
               className="w-full bg-[#111111] border border-[#333333] pl-9 pr-4 py-2 text-xs text-[#F5F3EE] focus:outline-none focus:border-[#39FF14]"
             />
           </div>
@@ -591,6 +651,7 @@ export default function AdminProductsPage() {
             <thead>
               <tr className="border-b border-[#2A2A2A] text-[#888888] text-[10px] tracking-wider uppercase bg-[#141414]">
                 <th className="py-3 px-4">Preview</th>
+                <th className="py-3 px-4">Product Code</th>
                 <th className="py-3 px-4">Silhouette Name</th>
                 <th className="py-3 px-4">Category</th>
                 <th className="py-3 px-4">Price (INR)</th>
@@ -603,13 +664,13 @@ export default function AdminProductsPage() {
             <tbody className="divide-y divide-[#242424]">
               {isLoading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-[#777777]">
+                  <td colSpan={9} className="py-12 text-center text-[#777777]">
                     Loading products...
                   </td>
                 </tr>
               ) : filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-[#777777]">
+                  <td colSpan={9} className="py-12 text-center text-[#777777]">
                     No silhouettes match your current filter.
                   </td>
                 </tr>
@@ -644,6 +705,23 @@ export default function AdminProductsPage() {
                           <div className="w-12 h-16 bg-[#111111] border border-[#333333] flex items-center justify-center text-[#555555]">
                             <ImageIcon className="w-4 h-4" />
                           </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        {p.productCode ? (
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCode(p.productCode!)}
+                            className="font-mono text-[11px] font-bold text-[#39FF14] bg-[#111111] border border-[#39FF14]/40 px-2 py-1 flex items-center gap-1 hover:bg-[#39FF14]/10 cursor-pointer"
+                            title="Copy product code"
+                          >
+                            <span>{p.productCode}</span>
+                            <Copy className="w-3 h-3 opacity-60" />
+                          </button>
+                        ) : (
+                          <span className="text-[#666666] font-mono text-[10px]">
+                            AUTO
+                          </span>
                         )}
                       </td>
                       <td className="py-3 px-4">
@@ -836,11 +914,31 @@ export default function AdminProductsPage() {
             <span className="text-[10px] tracking-widest uppercase text-[#39FF14] font-bold block mb-1">
               ATELIER ARCHIVE
             </span>
-            <h2 className="font-serif text-2xl text-[#F5F3EE] mb-6">
+            <h2 className="font-serif text-2xl text-[#F5F3EE] mb-2">
               {editingProductId
                 ? "Edit Silhouette & Imagery"
                 : "Create New Silhouette"}
             </h2>
+            <div className="mb-6 flex items-center gap-2 text-[10px] font-mono">
+              <span className="text-[#888888] uppercase tracking-wider">
+                Product Code:
+              </span>
+              {editingProductId && editingProductCode ? (
+                <button
+                  type="button"
+                  onClick={() => handleCopyCode(editingProductCode)}
+                  className="bg-[#111111] border border-[#39FF14]/40 text-[#39FF14] px-2 py-0.5 font-bold flex items-center gap-1 cursor-pointer"
+                  title="Copy product code"
+                >
+                  <span>{editingProductCode}</span>
+                  <Copy className="w-3 h-3" />
+                </button>
+              ) : (
+                <span className="bg-[#111111] border border-[#333333] text-[#AAAAAA] px-2 py-0.5">
+                  AUTO-GENERATED ON SAVE (e.g. ENDI-BL-0007)
+                </span>
+              )}
+            </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { revalidateCatalog } from "@/lib/catalog-cache";
 import { normalizeImageUrl } from "@/lib/media";
+import { generateProductCode } from "@/lib/codes";
 
 export async function GET(
   req: Request,
@@ -81,9 +82,29 @@ export async function PUT(
         : undefined;
 
     const product = await prisma.$transaction(async (tx) => {
+      let assignedProductCode = existing.productCode;
+      if (!assignedProductCode) {
+        const targetCategoryId =
+          body.categoryId !== undefined
+            ? body.categoryId || null
+            : existing.categoryId;
+        const categoryRecord = targetCategoryId
+          ? await tx.category.findUnique({
+              where: { id: targetCategoryId },
+              select: { slug: true, name: true },
+            })
+          : null;
+        assignedProductCode = await generateProductCode(
+          tx,
+          categoryRecord?.slug,
+          categoryRecord?.name
+        );
+      }
+
       const updated = await tx.product.update({
         where: { id },
         data: {
+          productCode: assignedProductCode,
           name: body.name !== undefined ? body.name.trim() : undefined,
           slug: finalSlug,
           headline:

@@ -151,6 +151,7 @@ export const getShopCatalogData = unstable_cache(
         { name: { contains: search } },
         { description: { contains: search } },
         { headline: { contains: search } },
+        { productCode: { contains: search } },
       ];
     }
 

@@ -18,6 +18,7 @@ import {
   X,
   Database,
   AlertTriangle,
+  Tag,
 } from "lucide-react";
 
 interface HealthStatus {
@@ -67,7 +68,7 @@ export default function AdminLayout({
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (pinInput === "Vishnu2004") {
-      sessionStorage.setItem("ambica_admin_auth", "true");
+      sessionStorage.setItem("endi_admin_auth", "true");
       setIsAuthenticated(true);
       setErrorMsg("");
     } else {
@@ -144,6 +145,7 @@ export default function AdminLayout({
     { label: "Showroom Manager", href: "/admin/showroom", icon: Sparkles },
     { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
     { label: "Inventory", href: "/admin/inventory", icon: Layers },
+    { label: "Coupons", href: "/admin/coupons", icon: Tag },
     { label: "Settings", href: "/admin/settings", icon: Settings },
   ];
 

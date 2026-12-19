@@ -152,6 +152,70 @@ if (isPostgres && syncDb) {
         });
       }
     }
+
+    // Backfill unique Product.productCode for any legacy products missing one
+    const PREFIX_MAP = {
+      blouse: "BL",
+      "suit-kurti-sets": "SK",
+      "lehenga-couture": "LC",
+      "indo-western-gowns": "IW",
+      "ethnic-couture": "EC",
+      "contemporary-coords": "CC",
+    };
+    const allProducts = await prisma.product.findMany({
+      orderBy: { createdAt: "asc" },
+      include: { category: { select: { slug: true, name: true } } },
+    });
+    const usedCodes = new Set();
+    let maxSeq = 0;
+    for (const p of allProducts) {
+      if (p.productCode) {
+        usedCodes.add(p.productCode);
+        const m = /-(\d+)$/.exec(p.productCode);
+        if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
+      }
+    }
+    let backfilledCount = 0;
+    for (const p of allProducts) {
+      if (p.productCode) continue;
+      const slug = p.category?.slug || "";
+      const prefix =
+        PREFIX_MAP[slug] ||
+        (slug || p.category?.name || "GN")
+          .replace(/[^a-zA-Z0-9]+/g, "")
+          .slice(0, 2)
+          .toUpperCase()
+          .padEnd(2, "X");
+      maxSeq += 1;
+      let code = `ENDI-${prefix}-${String(maxSeq).padStart(4, "0")}`;
+      while (usedCodes.has(code)) {
+        maxSeq += 1;
+        code = `ENDI-${prefix}-${String(maxSeq).padStart(4, "0")}`;
+      }
+      usedCodes.add(code);
+      await prisma.product.update({
+        where: { id: p.id },
+        data: { productCode: code },
+      });
+      backfilledCount += 1;
+    }
+    if (backfilledCount > 0) {
+      console.log(`Backfilled productCode for ${backfilledCount} products.`);
+    }
+
+    // Backfill OrderItem.productCode snapshot where linked product has a code
+    const itemsMissingCode = await prisma.orderItem.findMany({
+      where: { productCode: null, productId: { not: null } },
+      include: { product: { select: { productCode: true } } },
+    });
+    for (const oi of itemsMissingCode) {
+      if (oi.product?.productCode) {
+        await prisma.orderItem.update({
+          where: { id: oi.id },
+          data: { productCode: oi.product.productCode },
+        });
+      }
+    }
   } finally {
     await prisma.$disconnect();
   }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getPublishedProducts, revalidateCatalog } from "@/lib/catalog-cache";
 import { normalizeImageUrl } from "@/lib/media";
+import { generateProductCode } from "@/lib/codes";
 
 export async function GET(req: Request) {
   try {
@@ -42,6 +43,7 @@ export async function GET(req: Request) {
       where.OR = [
         { name: { contains: search } },
         { slug: { contains: search } },
+        { productCode: { contains: search } },
         { headline: { contains: search } },
       ];
     }
@@ -146,8 +148,22 @@ export async function POST(req: Request) {
     const uniqueSuffix = Date.now().toString(36).slice(-4).toUpperCase();
 
     const product = await prisma.$transaction(async (tx) => {
+      const categoryRecord = categoryId
+        ? await tx.category.findUnique({
+            where: { id: categoryId },
+            select: { slug: true, name: true },
+          })
+        : null;
+
+      const productCode = await generateProductCode(
+        tx,
+        categoryRecord?.slug,
+        categoryRecord?.name
+      );
+
       const created = await tx.product.create({
         data: {
+          productCode,
           name: name.trim(),
           slug: finalSlug,
           headline: headline?.trim() || null,

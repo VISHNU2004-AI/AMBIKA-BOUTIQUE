@@ -25,6 +25,7 @@ import ProductCard from "./ProductCard";
 
 export interface FullProduct {
   id: string;
+  productCode?: string | null;
   name: string;
   slug: string;
   headline?: string | null;
@@ -301,12 +302,20 @@ export default function ProductDetailClient({
         <div className="lg:col-span-5 flex flex-col justify-between">
           <div>
             {/* Category / Collection subtitle */}
-            <div className="flex items-center gap-2 text-[10px] tracking-[0.3em] uppercase text-[#777777] mb-2">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] tracking-[0.3em] uppercase text-[#777777] mb-2">
               {product.category && <span>{product.category.name}</span>}
               {product.collection && (
                 <>
                   <span>•</span>
                   <span>{product.collection.name}</span>
+                </>
+              )}
+              {product.productCode && (
+                <>
+                  <span>•</span>
+                  <span className="font-mono text-[#111111] font-semibold">
+                    {product.productCode}
+                  </span>
                 </>
               )}
             </div>

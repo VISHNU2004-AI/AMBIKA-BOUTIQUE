@@ -12,14 +12,18 @@ import {
   Save,
   RotateCcw,
   ExternalLink,
+  Search,
 } from "lucide-react";
+import { isValidImageSrc } from "@/lib/format";
 
 interface ShowroomItem {
   id: string;
+  productCode?: string | null;
   name: string;
   slug: string;
   basePrice: number;
   salePrice?: number | null;
+  isPublished?: boolean;
   inShowroom: boolean;
   showroomOrder: number;
   images: {
@@ -31,6 +35,8 @@ interface ShowroomItem {
 
 export default function ShowroomManagerPage() {
   const [items, setItems] = useState<ShowroomItem[]>([]);
+  const [search, setSearch] = useState("");
+  const [activeOnly, setActiveOnly] = useState(false);
   const [tickerText, setTickerText] = useState("");
   const [tickerSpeed, setTickerSpeed] = useState(35);
   const [tickerActive, setTickerActive] = useState(true);
@@ -268,22 +274,59 @@ export default function ShowroomManagerPage() {
 
       {/* 2. Showroom Mannequins Reordering & Selection */}
       <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-6 sm:p-8 space-y-6">
-        <div className="flex items-center justify-between pb-3 border-b border-[#2A2A2A]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#2A2A2A] gap-3">
           <div>
             <h2 className="text-xs tracking-[0.25em] uppercase font-bold text-[#F5F3EE]">
               MANNEQUIN DISPLAY SEQUENCE
             </h2>
             <p className="text-[11px] text-[#777777] mt-0.5">
-              The first mannequin in the sequence is the default centered look when visitors land on the website.
+              The first published mannequin is the default centered look on the homepage.
             </p>
           </div>
           <span className="text-xs text-[#39FF14] font-semibold">
-            {items.filter((i) => i.inShowroom).length} Active in Showroom
+            {items.filter((i) => i.inShowroom && i.isPublished !== false).length} Live in Showroom
           </span>
         </div>
 
+        {/* Search & Filter */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="relative flex-1 min-w-[220px]">
+            <Search className="w-4 h-4 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by product code or name..."
+              className="w-full bg-[#111111] border border-[#333333] pl-9 pr-4 py-2 text-xs text-[#F5F3EE] focus:outline-none focus:border-[#39FF14]"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveOnly((prev) => !prev)}
+            className={`px-3 py-2 text-[10px] tracking-wider uppercase font-semibold border cursor-pointer ${
+              activeOnly
+                ? "bg-[#39FF14] text-[#111111] border-[#39FF14]"
+                : "bg-[#111111] text-[#888888] border-[#333333]"
+            }`}
+          >
+            {activeOnly ? "Showing Active Only" : "Show Active Only"}
+          </button>
+        </div>
+
         <div className="space-y-3">
-          {items.map((item, index) => {
+          {items
+            .map((item, originalIndex) => ({ item, originalIndex }))
+            .filter(({ item }) => {
+              if (activeOnly && !item.inShowroom) return false;
+              const q = search.toLowerCase().trim();
+              if (!q) return true;
+              return (
+                item.name.toLowerCase().includes(q) ||
+                (item.productCode || "").toLowerCase().includes(q) ||
+                item.slug.toLowerCase().includes(q)
+              );
+            })
+            .map(({ item, originalIndex: index }) => {
             const frontImg =
               item.images.find((img) => img.isFront)?.url ||
               item.images[0]?.url;
@@ -297,17 +340,17 @@ export default function ShowroomManagerPage() {
                 className={`p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
                   item.inShowroom
                     ? "bg-[#202020] border-[#39FF14]/50"
-                    : "bg-[#161616] border-[#2A2A2A] opacity-50"
+                    : "bg-[#161616] border-[#2A2A2A] opacity-60"
                 }`}
               >
                 {/* Left: Position & Thumbnail */}
                 <div className="flex items-center gap-4">
-                  <span className="w-8 h-8 rounded-full bg-[#111111] text-[#F5F3EE] font-mono text-xs flex items-center justify-center font-bold border border-[#333333]">
+                  <span className="w-8 h-8 rounded-full bg-[#111111] text-[#F5F3EE] font-mono text-xs flex items-center justify-center font-bold border border-[#333333] shrink-0">
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
                   {/* Front Thumbnail */}
-                  {frontImg && (
+                  {isValidImageSrc(frontImg) && (
                     <div className="relative w-12 h-16 bg-[#111111] border border-[#333333] shrink-0 overflow-hidden" title="Front Asset">
                       <Image
                         src={frontImg}
@@ -320,7 +363,7 @@ export default function ShowroomManagerPage() {
                   )}
 
                   {/* Back Thumbnail */}
-                  {backImg && (
+                  {isValidImageSrc(backImg) && (
                     <div className="relative w-12 h-16 bg-[#111111] border border-[#333333] shrink-0 overflow-hidden" title="Back Asset">
                       <Image
                         src={backImg}
@@ -333,11 +376,23 @@ export default function ShowroomManagerPage() {
                   )}
 
                   <div>
-                    <h3 className="font-serif text-sm sm:text-base text-[#F5F3EE]">
-                      {item.name}
-                    </h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-serif text-sm sm:text-base text-[#F5F3EE]">
+                        {item.name}
+                      </h3>
+                      {item.productCode && (
+                        <span className="text-[10px] font-mono text-[#39FF14] bg-[#111111] border border-[#39FF14]/40 px-1.5 py-0.5">
+                          {item.productCode}
+                        </span>
+                      )}
+                      {item.isPublished === false && (
+                        <span className="text-[9px] font-bold uppercase text-amber-300 bg-amber-950/60 border border-amber-500/40 px-1.5 py-0.5">
+                          DRAFT (Hidden)
+                        </span>
+                      )}
+                    </div>
                     <p className="text-[11px] text-[#888888]">
-                      ₹{(item.salePrice || item.basePrice).toLocaleString("en-IN")} • Slug: {item.slug}
+                      ₹{(item.salePrice || item.basePrice).toLocaleString("en-IN")} • /{item.slug}
                     </p>
                   </div>
                 </div>

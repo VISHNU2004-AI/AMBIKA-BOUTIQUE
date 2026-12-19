@@ -69,6 +69,7 @@ model Collection {
 
 model Product {
   id            String         @id @default(cuid())
+  productCode   String?        @unique
   name          String
   slug          String         @unique
   headline      String?
@@ -92,6 +93,7 @@ model Product {
   orderItems    OrderItem[]
   wishlistItems WishlistItem[]
 
+  @@index([productCode])
   @@index([isPublished, inShowroom, showroomOrder])
   @@index([categoryId, isPublished])
   @@index([collectionId, isPublished])
@@ -193,6 +195,7 @@ model OrderItem {
   productId    String?
   variantId    String?
   productName  String
+  productCode  String?
   productImage String?
   size         String
   color        String
