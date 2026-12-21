@@ -90,6 +90,24 @@ export default function Header() {
                   Indo-Western & Gowns
                 </Link>
                 <Link
+                  href="/shop?category=short-dress"
+                  className="text-[11px] tracking-wider uppercase text-[#555555] hover:text-[#111111] hover:translate-x-1 transition-all"
+                >
+                  Short Dress
+                </Link>
+                <Link
+                  href="/shop?category=anarkali"
+                  className="text-[11px] tracking-wider uppercase text-[#555555] hover:text-[#111111] hover:translate-x-1 transition-all"
+                >
+                  Anarkali
+                </Link>
+                <Link
+                  href="/shop?category=body-cone"
+                  className="text-[11px] tracking-wider uppercase text-[#555555] hover:text-[#111111] hover:translate-x-1 transition-all"
+                >
+                  Body Cone
+                </Link>
+                <Link
                   href="/shop"
                   className="text-[10px] tracking-widest uppercase font-bold text-[#111111] pt-2 border-t border-[#D6D2CA] flex items-center justify-between"
                 >
@@ -310,6 +328,27 @@ export default function Header() {
                       className="hover:text-[#111111]"
                     >
                       Indo-Western & Gowns
+                    </Link>
+                    <Link
+                      href="/shop?category=short-dress"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="hover:text-[#111111]"
+                    >
+                      Short Dress
+                    </Link>
+                    <Link
+                      href="/shop?category=anarkali"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="hover:text-[#111111]"
+                    >
+                      Anarkali
+                    </Link>
+                    <Link
+                      href="/shop?category=body-cone"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="hover:text-[#111111]"
+                    >
+                      Body Cone
                     </Link>
                   </div>
                 </div>

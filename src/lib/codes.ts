@@ -12,6 +12,9 @@ const CATEGORY_PREFIX_MAP: Record<string, string> = {
   "indo-western-gowns": "IW",
   "ethnic-couture": "EC",
   "contemporary-coords": "CC",
+  "short-dress": "SD",
+  anarkali: "AN",
+  "body-cone": "BC",
 };
 
 export function getCategoryCodePrefix(

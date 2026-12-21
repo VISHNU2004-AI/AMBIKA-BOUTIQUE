@@ -97,6 +97,29 @@ async function main() {
     },
   });
 
+  await prisma.category.createMany({
+    data: [
+      {
+        name: "Short Dress",
+        slug: "short-dress",
+        description: "Tailored mini silhouettes, airy cocktail dresses, and contemporary day-to-evening short dresses.",
+        displayOrder: 5,
+      },
+      {
+        name: "Anarkali",
+        slug: "anarkali",
+        description: "Floor-grazing kalidar anarkalis, hand-embroidered festive flares, and timeless flowing silhouettes.",
+        displayOrder: 6,
+      },
+      {
+        name: "Body Cone",
+        slug: "body-cone",
+        description: "Sculpted figure-hugging silhouettes, evening statement cuts, and modern minimalist body cone dresses.",
+        displayOrder: 7,
+      },
+    ],
+  });
+
   // 3. Collections
   const colSummerAtelier = await prisma.collection.create({
     data: {

@@ -93,6 +93,38 @@ if (isPostgres && syncDb) {
       );
     }
 
+    // Ensure core additional categories exist (idempotent; won't overwrite custom edits)
+    const requiredCategories = [
+      {
+        name: "Short Dress",
+        slug: "short-dress",
+        description:
+          "Tailored mini silhouettes, airy cocktail dresses, and contemporary day-to-evening short dresses.",
+        displayOrder: 5,
+      },
+      {
+        name: "Anarkali",
+        slug: "anarkali",
+        description:
+          "Floor-grazing kalidar anarkalis, hand-embroidered festive flares, and timeless flowing silhouettes.",
+        displayOrder: 6,
+      },
+      {
+        name: "Body Cone",
+        slug: "body-cone",
+        description:
+          "Sculpted figure-hugging silhouettes, evening statement cuts, and modern minimalist body cone dresses.",
+        displayOrder: 7,
+      },
+    ];
+    for (const cat of requiredCategories) {
+      await prisma.category.upsert({
+        where: { slug: cat.slug },
+        update: {},
+        create: cat,
+      });
+    }
+
     // Migrate any oversized inline data:image/... strings into MediaAsset for CDN caching
     const DATA_URI_REGEX = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/;
     const inlineImages = await prisma.productImage.findMany({
@@ -161,6 +193,9 @@ if (isPostgres && syncDb) {
       "indo-western-gowns": "IW",
       "ethnic-couture": "EC",
       "contemporary-coords": "CC",
+      "short-dress": "SD",
+      anarkali: "AN",
+      "body-cone": "BC",
     };
     const allProducts = await prisma.product.findMany({
       orderBy: { createdAt: "asc" },
