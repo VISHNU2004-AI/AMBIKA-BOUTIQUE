@@ -242,15 +242,6 @@ function AccountPageContent() {
               </button>
             </form>
           )}
-
-          <div className="mt-8 pt-6 border-t border-[#D6D2CA] text-center">
-            <Link
-              href="/admin"
-              className="text-xs text-[#555555] hover:text-[#111111] underline tracking-wider uppercase font-semibold"
-            >
-              Go to Boutique Staff / Admin Portal →
-            </Link>
-          </div>
         </div>
       </div>
     );

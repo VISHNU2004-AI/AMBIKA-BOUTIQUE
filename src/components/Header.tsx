@@ -373,16 +373,6 @@ export default function Header() {
                 >
                   MY ACCOUNT & ORDERS
                 </Link>
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-xs text-[#888888] pt-4 border-t border-[#D6D2CA] flex items-center gap-2"
-                >
-                  <span>BOUTIQUE ADMIN PORTAL</span>
-                  <span className="text-[10px] bg-[#111111] text-[#F5F3EE] px-1.5 py-0.5">
-                    STAFF
-                  </span>
-                </Link>
               </nav>
             </div>
 

@@ -176,7 +176,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Column 4: House of ENDI & Portal */}
+        {/* Column 4: House of ENDI */}
         <div>
           <h4 className="font-semibold text-xs tracking-[0.25em] uppercase text-[#111111] mb-5">
             HOUSE OF ENDI
@@ -195,15 +195,6 @@ export default function Footer() {
             <li>
               <Link href="/terms" className="hover:text-[#111111] transition-colors">
                 Terms of Service
-              </Link>
-            </li>
-            <li className="pt-2">
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-2 border border-[#111111] px-3 py-1.5 text-[11px] tracking-wider uppercase font-semibold text-[#111111] hover:bg-[#111111] hover:text-[#F5F3EE] transition-colors"
-              >
-                <span>BOUTIQUE ADMIN PORTAL</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14]" />
               </Link>
             </li>
           </ul>
