@@ -179,11 +179,11 @@ export default function InteractiveShowroom({
 
   return (
     <section
-      className="relative w-full bg-[#F5F3EE] overflow-hidden pt-6 sm:pt-10 pb-16 border-b border-[#D6D2CA]"
+      className="relative w-full bg-[#F5F3EE] overflow-hidden pt-3 sm:pt-4 pb-12 sm:pb-16 border-b border-[#D6D2CA]"
       aria-label="Interactive Fashion Showroom"
     >
       {/* Editorial Showroom Stage Header */}
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-8 mb-6 flex items-center justify-between">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-8 mb-2 sm:mb-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="w-2.5 h-2.5 rounded-full bg-[#39FF14]" />
           <span className="text-[11px] tracking-[0.25em] uppercase font-semibold text-[#111111]">
@@ -224,7 +224,7 @@ export default function InteractiveShowroom({
         ref={stageRef}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative w-full max-w-[1600px] mx-auto min-h-[520px] sm:min-h-[640px] lg:min-h-[720px] flex items-center justify-center select-none"
+        className="relative w-full max-w-[1600px] mx-auto flex items-center justify-center select-none"
       >
         {/* Navigation Arrows */}
         <button
@@ -255,7 +255,7 @@ export default function InteractiveShowroom({
               className="hidden md:flex flex-col items-center cursor-pointer transition-opacity duration-200 scale-75 opacity-35 hover:opacity-65 max-w-[200px] lg:max-w-[260px] shrink-0"
               title="Click to view previous silhouette"
             >
-              <div className="relative w-48 sm:w-56 lg:w-64 h-[360px] sm:h-[440px] lg:h-[500px]">
+              <div className="relative w-44 sm:w-52 lg:w-60 h-[clamp(210px,calc(100svh-310px),420px)]">
                 <Image
                   src={
                     products[(safeIndex - 1 + products.length) % products.length]
@@ -263,11 +263,11 @@ export default function InteractiveShowroom({
                   }
                   alt="Previous mannequin look"
                   fill
-                  sizes="(max-width: 1024px) 200px, 260px"
+                  sizes="(max-width: 1024px) 200px, 240px"
                   className="object-contain object-bottom"
                 />
               </div>
-              <p className="mt-3 text-[10px] tracking-[0.2em] uppercase text-[#777777] line-clamp-1 text-center font-medium">
+              <p className="mt-2 text-[10px] tracking-[0.2em] uppercase text-[#777777] line-clamp-1 text-center font-medium">
                 {
                   products[(safeIndex - 1 + products.length) % products.length]
                     .name
@@ -277,9 +277,9 @@ export default function InteractiveShowroom({
           )}
 
           {/* ACTIVE CENTERED MANNEQUIN */}
-          <div className="relative flex flex-col items-center z-20 max-w-[340px] sm:max-w-[440px] lg:max-w-[500px] w-full">
+          <div className="relative flex flex-col items-center z-20 max-w-[340px] sm:max-w-[420px] lg:max-w-[460px] w-full">
             {/* Mannequin Display Stage Grounding */}
-            <div className="relative w-full h-[460px] sm:h-[540px] lg:h-[620px] flex items-center justify-center">
+            <div className="relative w-full h-[clamp(290px,calc(100svh-240px),540px)] flex items-center justify-center">
               {/* Product Wishlist Quick Button */}
               <button
                 type="button"
@@ -287,7 +287,7 @@ export default function InteractiveShowroom({
                   e.stopPropagation();
                   toggleWishlist(activeProduct.id);
                 }}
-                className={`absolute top-4 right-4 z-20 p-2.5 rounded-full border transition-colors cursor-pointer ${
+                className={`absolute top-2 right-2 sm:top-3 sm:right-3 z-20 p-2 sm:p-2.5 rounded-full border transition-colors cursor-pointer ${
                   isInWishlist(activeProduct.id)
                     ? "bg-[#111111] text-[#39FF14] border-[#111111]"
                     : "bg-[#F5F3EE]/95 text-[#111111] border-[#D6D2CA] hover:border-[#111111]"
@@ -308,7 +308,7 @@ export default function InteractiveShowroom({
                   alt={`${activeProduct.name} - ${viewAngle} View on Mannequin`}
                   fill
                   priority
-                  sizes="(max-width: 640px) 340px, (max-width: 1024px) 440px, 500px"
+                  sizes="(max-width: 640px) 340px, (max-width: 1024px) 420px, 460px"
                   className={`object-contain object-bottom transition-opacity duration-150 ${
                     isTransitioning ? "opacity-60" : "opacity-100"
                   }`}
@@ -317,11 +317,11 @@ export default function InteractiveShowroom({
             </div>
 
             {/* FRONT | BACK Segmented Viewing Control */}
-            <div className="mt-4 flex items-center bg-[#EAE7E0] border border-[#D6D2CA] p-1 rounded-none shadow-sm">
+            <div className="mt-2.5 sm:mt-3 flex items-center bg-[#EAE7E0] border border-[#D6D2CA] p-1 rounded-none shadow-sm">
               <button
                 type="button"
                 onClick={() => setViewAngle("FRONT")}
-                className={`px-5 py-1.5 text-xs tracking-[0.2em] uppercase font-semibold transition-colors cursor-pointer ${
+                className={`px-6 py-1.5 text-xs tracking-[0.2em] uppercase font-semibold transition-colors cursor-pointer ${
                   viewAngle === "FRONT"
                     ? "bg-[#111111] text-[#F5F3EE] shadow-sm"
                     : "text-[#555555] hover:text-[#111111]"
@@ -337,7 +337,7 @@ export default function InteractiveShowroom({
                   }
                 }}
                 disabled={!backImage}
-                className={`px-5 py-1.5 text-xs tracking-[0.2em] uppercase font-semibold transition-colors cursor-pointer ${
+                className={`px-6 py-1.5 text-xs tracking-[0.2em] uppercase font-semibold transition-colors cursor-pointer ${
                   viewAngle === "BACK"
                     ? "bg-[#111111] text-[#F5F3EE] shadow-sm"
                     : "text-[#555555] hover:text-[#111111]"
@@ -355,7 +355,7 @@ export default function InteractiveShowroom({
               className="hidden md:flex flex-col items-center cursor-pointer transition-opacity duration-200 scale-75 opacity-35 hover:opacity-65 max-w-[200px] lg:max-w-[260px] shrink-0"
               title="Click to view next silhouette"
             >
-              <div className="relative w-48 sm:w-56 lg:w-64 h-[360px] sm:h-[440px] lg:h-[500px]">
+              <div className="relative w-44 sm:w-52 lg:w-60 h-[clamp(210px,calc(100svh-310px),420px)]">
                 <Image
                   src={
                     products[(safeIndex + 1) % products.length].images[0]
@@ -363,11 +363,11 @@ export default function InteractiveShowroom({
                   }
                   alt="Next mannequin look"
                   fill
-                  sizes="(max-width: 1024px) 200px, 260px"
+                  sizes="(max-width: 1024px) 200px, 240px"
                   className="object-contain object-bottom"
                 />
               </div>
-              <p className="mt-3 text-[10px] tracking-[0.2em] uppercase text-[#777777] line-clamp-1 text-center font-medium">
+              <p className="mt-2 text-[10px] tracking-[0.2em] uppercase text-[#777777] line-clamp-1 text-center font-medium">
                 {products[(safeIndex + 1) % products.length].name}
               </p>
             </div>
@@ -376,7 +376,7 @@ export default function InteractiveShowroom({
       </div>
 
       {/* Product Information Editorial Card (Below the Selected Mannequin) */}
-      <div className="max-w-2xl mx-auto px-4 text-center mt-6">
+      <div className="max-w-2xl mx-auto px-4 text-center mt-4 sm:mt-5">
         {/* Category & Collection Tag */}
         <div className="flex items-center justify-center gap-2 mb-2 text-[10px] tracking-[0.3em] uppercase text-[#777777]">
           {activeProduct.category && <span>{activeProduct.category.name}</span>}
