@@ -53,9 +53,35 @@ export const getHomePageData = unstable_cache(
           _count: {
             select: { products: { where: { isPublished: true } } },
           },
+          products: {
+            where: {
+              isPublished: true,
+              images: { some: {} },
+            },
+            orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+            take: 3,
+            select: {
+              images: {
+                orderBy: { displayOrder: "asc" },
+                take: 1,
+                select: { url: true },
+              },
+            },
+          },
         },
       }),
     ]);
+
+    const categoriesWithProductImages = categories.map(({ products, ...cat }) => {
+      const realProductImage = products
+        .map((p) => p.images[0]?.url?.trim())
+        .find((url): url is string => Boolean(url));
+
+      return {
+        ...cat,
+        image: realProductImage || cat.image,
+      };
+    });
 
     return {
       showroomRaw,
@@ -63,7 +89,7 @@ export const getHomePageData = unstable_cache(
       tickerSpeed: speedSetting ? parseInt(speedSetting.value, 10) : 35,
       tickerActive: activeSetting ? activeSetting.value === "true" : true,
       collections,
-      categories,
+      categories: categoriesWithProductImages,
     };
   },
   ["home-page-data"],
@@ -94,13 +120,39 @@ export const getPublishedProducts = unstable_cache(
 
 export const getCategoriesCached = unstable_cache(
   async () => {
-    return prisma.category.findMany({
+    const categories = await prisma.category.findMany({
       orderBy: { displayOrder: "asc" },
       include: {
         _count: {
           select: { products: { where: { isPublished: true } } },
         },
+        products: {
+          where: {
+            isPublished: true,
+            images: { some: {} },
+          },
+          orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+          take: 3,
+          select: {
+            images: {
+              orderBy: { displayOrder: "asc" },
+              take: 1,
+              select: { url: true },
+            },
+          },
+        },
       },
+    });
+
+    return categories.map(({ products, ...cat }) => {
+      const realProductImage = products
+        .map((p) => p.images[0]?.url?.trim())
+        .find((url): url is string => Boolean(url));
+
+      return {
+        ...cat,
+        image: realProductImage || cat.image,
+      };
     });
   },
   ["categories-list"],
