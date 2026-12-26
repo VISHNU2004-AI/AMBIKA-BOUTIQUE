@@ -4,9 +4,20 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 
-export default function Footer() {
+interface FooterProps {
+  contactEmail?: string;
+  contactPhone?: string;
+  boutiqueAddress?: string;
+}
+
+export default function Footer({
+  contactEmail = "concierge@endi.fashion",
+  contactPhone = "+91 98200 12345",
+  boutiqueAddress = "14 Kala Ghoda, Fort, Mumbai 400001",
+}: FooterProps) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const telHref = `tel:${contactPhone.replace(/[^\d+]/g, "")}`;
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,9 +90,22 @@ export default function Footer() {
           </p>
           <div className="pt-2 text-[11px] text-[#666666] space-y-1">
             <p className="font-medium text-[#111111]">FLAGSHIP ATELIER:</p>
-            <p>14 Kala Ghoda, Fort, Mumbai 400001</p>
-            <p>Direct: +91 98200 12345</p>
-            <p>Concierge: concierge@endi.fashion</p>
+            <p>{boutiqueAddress}</p>
+            <p>
+              Direct:{" "}
+              <a href={telHref} className="hover:text-[#111111] transition-colors">
+                {contactPhone}
+              </a>
+            </p>
+            <p>
+              Concierge:{" "}
+              <a
+                href={`mailto:${contactEmail}`}
+                className="hover:text-[#111111] transition-colors"
+              >
+                {contactEmail}
+              </a>
+            </p>
           </div>
         </div>
 

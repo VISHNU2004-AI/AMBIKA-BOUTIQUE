@@ -63,6 +63,7 @@ function AccountPageContent() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [wishlistProducts, setWishlistProducts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [contactPhone, setContactPhone] = useState("+91 98200 12345");
 
   const clientProfile = {
     name: "Aanya Sharma",
@@ -114,6 +115,14 @@ function AccountPageContent() {
       }
     }
     loadOrders();
+    fetch("/api/settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data.settings?.contactPhone) {
+          setContactPhone(data.settings.contactPhone);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Fetch wishlist product details
@@ -340,7 +349,7 @@ function AccountPageContent() {
             <p className="font-semibold text-[#111111] uppercase tracking-wider">
               DEDICATED CONCIERGE:
             </p>
-            <p>Direct WhatsApp Stylist: +91 98200 12345</p>
+            <p>Direct WhatsApp Stylist: {contactPhone}</p>
             <p>Hours: Mon–Sat, 10 AM – 8 PM IST</p>
           </div>
         </div>

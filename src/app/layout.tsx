@@ -7,6 +7,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
 import ToastNotification from "@/components/ToastNotification";
+import { getSettingsMapCached } from "@/lib/catalog-cache";
+
+export const revalidate = 60;
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -54,11 +57,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  let settings: Record<string, string> = {};
+  try {
+    settings = await getSettingsMapCached();
+  } catch {
+    settings = {};
+  }
+
   return (
     <html
       lang="en"
@@ -67,10 +77,17 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#F5F3EE] text-[#111111]">
         <CartWishlistProvider>
           <Suspense fallback={<div className="h-20 bg-[#F5F3EE]" />}>
-            <Header />
+            <Header
+              announcementBar={settings.announcementBar || undefined}
+              contactPhone={settings.contactPhone || undefined}
+            />
           </Suspense>
           <main className="flex-1">{children}</main>
-          <Footer />
+          <Footer
+            contactEmail={settings.contactEmail || undefined}
+            contactPhone={settings.contactPhone || undefined}
+            boutiqueAddress={settings.boutiqueAddress || undefined}
+          />
           <CartDrawer />
           <ToastNotification />
         </CartWishlistProvider>

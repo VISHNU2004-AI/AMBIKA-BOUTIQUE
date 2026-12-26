@@ -6,7 +6,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { Search, ShoppingBag, Heart, User, Menu, X, ArrowRight } from "lucide-react";
 import { useCartWishlist } from "@/context/CartWishlistContext";
 
-export default function Header() {
+interface HeaderProps {
+  announcementBar?: string;
+  contactPhone?: string;
+}
+
+export default function Header({
+  announcementBar = "COMPLIMENTARY EXPRESS SHIPPING ACROSS INDIA ON ORDERS ABOVE ₹5,000",
+  contactPhone = "+91 98200 12345",
+}: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { cartCount, wishlist, setIsCartOpen } = useCartWishlist();
@@ -26,7 +34,7 @@ export default function Header() {
     <>
       {/* Top Announcement Bar */}
       <div className="bg-[#111111] text-[#F5F3EE] text-[11px] tracking-[0.2em] uppercase py-2 px-4 text-center font-normal flex items-center justify-center gap-2">
-        <span>COMPLIMENTARY EXPRESS SHIPPING ACROSS INDIA ON ORDERS ABOVE ₹5,000</span>
+        <span>{announcementBar}</span>
         <span className="hidden sm:inline text-[#39FF14] text-[9px]">●</span>
         <span className="hidden sm:inline">DISPATCHED IN RECYCLABLE BESPOKE PACKAGING</span>
       </div>
@@ -382,7 +390,7 @@ export default function Header() {
               </p>
               <p>Mumbai • Delhi • International</p>
               <p className="text-[11px] text-[#888888] mt-2">
-                Concierge: +91 98200 12345
+                Concierge: {contactPhone}
               </p>
             </div>
           </div>

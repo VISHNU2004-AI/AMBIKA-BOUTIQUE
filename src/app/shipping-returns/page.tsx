@@ -1,13 +1,25 @@
 import React from "react";
-import Link from "next/link";
-import { Truck, RotateCcw, ShieldCheck, Clock, HelpCircle } from "lucide-react";
+import { Truck, RotateCcw, Clock } from "lucide-react";
+import { getSettingsMapCached } from "@/lib/catalog-cache";
+
+export const revalidate = 60;
 
 export const metadata = {
   title: "Shipping & Complimentary Returns | ENDI CLOTHING Luxury Fashion",
   description: "Express air delivery, doorstep size exchange, and insured shipping policies.",
 };
 
-export default function ShippingReturnsPage() {
+export default async function ShippingReturnsPage() {
+  let settings: Record<string, string> = {};
+  try {
+    settings = await getSettingsMapCached();
+  } catch {
+    settings = {};
+  }
+  const threshold = Number(settings.freeShippingThreshold || 5000).toLocaleString("en-IN");
+  const standardFee = Number(settings.standardShippingFee || 250).toLocaleString("en-IN");
+  const contactPhone = settings.contactPhone || "+91 98200 12345";
+  const contactEmail = settings.contactEmail || "concierge@endi.fashion";
   return (
     <div className="bg-[#F5F3EE] min-h-screen py-12 px-4 sm:px-8 max-w-[1200px] mx-auto">
       {/* Header */}
@@ -32,7 +44,7 @@ export default function ShippingReturnsPage() {
               COMPLIMENTARY SHIPPING
             </h3>
             <p className="text-[#555555] leading-relaxed">
-              All orders with a subtotal above ₹5,000 enjoy complimentary express insured air delivery across all 19,000+ PIN codes in India.
+              All orders with a subtotal above ₹{threshold} enjoy complimentary express insured air delivery across all 19,000+ PIN codes in India.
             </p>
           </div>
 
@@ -69,8 +81,8 @@ export default function ShippingReturnsPage() {
                 <tr className="bg-[#EAE7E0] border-b border-[#D6D2CA] text-[#111111]">
                   <th className="p-3 font-semibold">DESTINATION</th>
                   <th className="p-3 font-semibold">ESTIMATED TRANSIT</th>
-                  <th className="p-3 font-semibold">ORDERS OVER ₹5,000</th>
-                  <th className="p-3 font-semibold">ORDERS UNDER ₹5,000</th>
+                  <th className="p-3 font-semibold">ORDERS OVER ₹{threshold}</th>
+                  <th className="p-3 font-semibold">ORDERS UNDER ₹{threshold}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#D6D2CA] text-[#555555]">
@@ -78,19 +90,19 @@ export default function ShippingReturnsPage() {
                   <td className="p-3 font-semibold text-[#111111]">Metro Cities (Mumbai, Delhi, Bangalore, etc.)</td>
                   <td className="p-3">2 – 3 Business Days</td>
                   <td className="p-3 font-bold text-emerald-800">FREE</td>
-                  <td className="p-3">₹250</td>
+                  <td className="p-3">₹{standardFee}</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-semibold text-[#111111]">Tier 2 & Tier 3 Regional Hubs</td>
                   <td className="p-3">3 – 5 Business Days</td>
                   <td className="p-3 font-bold text-emerald-800">FREE</td>
-                  <td className="p-3">₹250</td>
+                  <td className="p-3">₹{standardFee}</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-semibold text-[#111111]">Special Remote & Hill Stations</td>
                   <td className="p-3">5 – 7 Business Days</td>
                   <td className="p-3 font-bold text-emerald-800">FREE</td>
-                  <td className="p-3">₹250</td>
+                  <td className="p-3">₹{standardFee}</td>
                 </tr>
               </tbody>
             </table>
@@ -105,7 +117,7 @@ export default function ShippingReturnsPage() {
 
           <ol className="list-decimal pl-5 space-y-3 text-[#555555] leading-relaxed">
             <li>
-              <strong>Initiation:</strong> Notify our concierge within 7 calendar days of delivery via WhatsApp (+91 98200 12345) or email (<code className="text-[#111111]">concierge@endi.fashion</code>) with your Order Reference.
+              <strong>Initiation:</strong> Notify our concierge within 7 calendar days of delivery via WhatsApp ({contactPhone}) or email (<code className="text-[#111111]">{contactEmail}</code>) with your Order Reference.
             </li>
             <li>
               <strong>Garment Condition:</strong> Garments must be unworn, unwashed, unaltered, and accompanied by all original ENDI CLOTHING tags, brand ribbons, and dust bags intact.
