@@ -29,10 +29,10 @@ async function uploadToCloudinary(
   mimeType: string,
   cloudName: string,
   apiKey: string,
-  apiSecret: string
+  apiSecret: string,
+  folder = "endi-products"
 ): Promise<string> {
   const timestamp = Math.floor(Date.now() / 1000).toString();
-  const folder = "endi-products";
   const signaturePayload = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
   const signature = crypto
     .createHash("sha1")
@@ -64,6 +64,10 @@ export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
+    const requestedFolder = String(formData.get("folder") || "products").trim();
+    const isPaymentFolder = requestedFolder === "payments";
+    const localSubDir = isPaymentFolder ? "payments" : "products";
+    const cloudinaryFolder = isPaymentFolder ? "endi-payments" : "endi-products";
 
     if (!file) {
       return NextResponse.json(
@@ -114,7 +118,8 @@ export async function POST(request: Request) {
         mimeType,
         cloudName,
         apiKey,
-        apiSecret
+        apiSecret,
+        cloudinaryFolder
       );
       return NextResponse.json({
         success: true,
@@ -124,21 +129,21 @@ export async function POST(request: Request) {
       });
     }
 
-    // 2. Try writing to local public/images/products when filesystem is writable
+    // 2. Try writing to local public/images/<folder> when filesystem is writable
     if (process.env.VERCEL !== "1") {
       try {
         const uploadDir = path.join(
           process.cwd(),
           "public",
           "images",
-          "products"
+          localSubDir
         );
         await mkdir(uploadDir, { recursive: true });
         await writeFile(path.join(uploadDir, fileName), buffer);
 
         return NextResponse.json({
           success: true,
-          url: `/images/products/${fileName}`,
+          url: `/images/${localSubDir}/${fileName}`,
           fileName,
           storage: "local",
         });

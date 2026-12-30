@@ -76,7 +76,13 @@ export default async function OrderConfirmationPage({
               ✓
             </div>
             <p className="text-xs font-semibold text-[#111111]">Order Confirmed</p>
-            <p className="text-[10px] text-[#777777]">Payment Verified</p>
+            <p className="text-[10px] text-[#777777]">
+              {order.paymentStatus === "COMPLETED"
+                ? "Payment Verified"
+                : order.paymentMethod === "UPI" && order.paymentScreenshotUrl
+                ? "Payment Proof Submitted"
+                : "Awaiting Payment Verification"}
+            </p>
           </div>
 
           {/* Step 2 */}
@@ -219,13 +225,43 @@ export default async function OrderConfirmationPage({
               <p className="text-[#666666]">Email: {order.customerEmail}</p>
             </div>
 
-            <div className="pt-3 border-t border-[#D6D2CA]">
-              <span className="text-[10px] tracking-wider uppercase font-semibold text-[#777777] block mb-1">
+            <div className="pt-3 border-t border-[#D6D2CA] space-y-2">
+              <span className="text-[10px] tracking-wider uppercase font-semibold text-[#777777] block">
                 PAYMENT METHOD:
               </span>
-              <span className="font-semibold text-[#111111] uppercase tracking-wider">
-                {order.paymentMethod} • {order.paymentStatus}
+              <span className="font-semibold text-[#111111] uppercase tracking-wider block">
+                {order.paymentMethod} •{" "}
+                {order.paymentStatus === "COMPLETED"
+                  ? "VERIFIED"
+                  : order.paymentMethod === "UPI" && order.paymentScreenshotUrl
+                  ? "UNDER VERIFICATION"
+                  : order.paymentStatus}
               </span>
+              {order.paymentUtr && (
+                <p className="text-[11px] font-mono text-[#555555]">
+                  UTR Ref: <strong className="text-[#111111]">{order.paymentUtr}</strong>
+                </p>
+              )}
+              {order.paymentScreenshotUrl && (
+                <div className="pt-1 space-y-1.5">
+                  <span className="text-[10px] tracking-wider uppercase text-[#777777] block">
+                    Uploaded Payment Proof:
+                  </span>
+                  <a
+                    href={order.paymentScreenshotUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block border border-[#D6D2CA] bg-white p-1 hover:border-[#111111] transition-colors"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={order.paymentScreenshotUrl}
+                      alt="Uploaded payment screenshot"
+                      className="h-24 w-auto object-contain"
+                    />
+                  </a>
+                </div>
+              )}
             </div>
 
             {order.notes && (

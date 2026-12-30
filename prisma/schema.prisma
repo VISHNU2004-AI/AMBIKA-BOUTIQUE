@@ -174,9 +174,11 @@ model Order {
   shippingFee     Float       @default(0)
   discountAmount  Float       @default(0)
   totalAmount     Float
-  paymentMethod   String
-  paymentStatus   String      @default("PENDING")
-  orderStatus     String      @default("CONFIRMED")
+  paymentMethod        String
+  paymentStatus        String      @default("PENDING")
+  paymentScreenshotUrl String?
+  paymentUtr           String?
+  orderStatus          String      @default("CONFIRMED")
   trackingNumber  String?
   trackingCourier String?
   notes           String?

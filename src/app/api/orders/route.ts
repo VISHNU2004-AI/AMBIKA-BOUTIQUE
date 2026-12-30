@@ -14,7 +14,24 @@ export async function POST(req: Request) {
       items,
       couponCode,
       paymentMethod,
+      paymentScreenshotUrl,
+      paymentUtr,
     } = body;
+
+    const normalizedMethod = paymentMethod === "COD" ? "COD" : "UPI";
+    const safeScreenshotUrl =
+      typeof paymentScreenshotUrl === "string" &&
+      paymentScreenshotUrl.trim().length > 0 &&
+      (paymentScreenshotUrl.trim().startsWith("/api/media/") ||
+        paymentScreenshotUrl.trim().startsWith("/images/") ||
+        paymentScreenshotUrl.trim().startsWith("https://") ||
+        paymentScreenshotUrl.trim().startsWith("http://"))
+        ? paymentScreenshotUrl.trim()
+        : null;
+    const safePaymentUtr =
+      typeof paymentUtr === "string" && paymentUtr.trim().length > 0
+        ? paymentUtr.trim().slice(0, 80)
+        : null;
 
     // 1. Basic validation
     if (
@@ -96,6 +113,24 @@ export async function POST(req: Request) {
     const feeSetting = await prisma.storeSetting.findUnique({
       where: { key: "standardShippingFee" },
     });
+    const upiQrSetting = await prisma.storeSetting.findUnique({
+      where: { key: "upiQrImageUrl" },
+    });
+
+    if (
+      normalizedMethod === "UPI" &&
+      upiQrSetting?.value?.trim() &&
+      !safeScreenshotUrl
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Please upload your UPI payment screenshot before completing the order.",
+        },
+        { status: 400 }
+      );
+    }
 
     const threshold = thresholdSetting ? parseFloat(thresholdSetting.value) : 5000;
     const standardFee = feeSetting ? parseFloat(feeSetting.value) : 250;
@@ -159,8 +194,11 @@ export async function POST(req: Request) {
               shippingFee,
               discountAmount,
               totalAmount,
-              paymentMethod: paymentMethod || "UPI",
-              paymentStatus: paymentMethod === "COD" ? "PENDING" : "COMPLETED",
+              paymentMethod: normalizedMethod,
+              paymentStatus: "PENDING",
+              paymentScreenshotUrl:
+                normalizedMethod === "UPI" ? safeScreenshotUrl : null,
+              paymentUtr: normalizedMethod === "UPI" ? safePaymentUtr : null,
               orderStatus: "CONFIRMED",
               trackingNumber,
               trackingCourier: "BlueDart Express",

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,8 +13,17 @@ import {
   CheckCircle,
   Truck,
   AlertCircle,
+  QrCode,
+  Upload,
+  Copy,
+  Check,
+  Trash2,
+  Loader2,
+  ExternalLink,
 } from "lucide-react";
 import { useCartWishlist } from "@/context/CartWishlistContext";
+import { uploadPaymentImage } from "@/lib/image-upload";
+import { isValidImageSrc } from "@/lib/format";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -43,9 +52,75 @@ export default function CheckoutPage() {
   });
 
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "COD">("UPI");
-  const [upiId, setUpiId] = useState("aanya@okaxis");
+  const [upiSettings, setUpiSettings] = useState({
+    upiQrImageUrl: "",
+    upiId: "",
+    upiPayeeName: "ENDI CLOTHING",
+  });
+  const [isLoadingUpi, setIsLoadingUpi] = useState(true);
+  const [paymentScreenshotUrl, setPaymentScreenshotUrl] = useState("");
+  const [paymentUtr, setPaymentUtr] = useState("");
+  const [isUploadingScreenshot, setIsUploadingScreenshot] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
+  const screenshotInputRef = useRef<HTMLInputElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/settings", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data.settings) {
+          setUpiSettings({
+            upiQrImageUrl: data.settings.upiQrImageUrl || "",
+            upiId: data.settings.upiId || "",
+            upiPayeeName: data.settings.upiPayeeName || "ENDI CLOTHING",
+          });
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsLoadingUpi(false));
+  }, []);
+
+  const hasMerchantQr = isValidImageSrc(upiSettings.upiQrImageUrl);
+  const upiDeepLink = upiSettings.upiId
+    ? `upi://pay?pa=${encodeURIComponent(upiSettings.upiId)}&pn=${encodeURIComponent(
+        upiSettings.upiPayeeName || "ENDI CLOTHING"
+      )}&am=${totalAmount.toFixed(2)}&cu=INR`
+    : "";
+
+  const handleCopyUpiId = async () => {
+    if (!upiSettings.upiId) return;
+    try {
+      await navigator.clipboard.writeText(upiSettings.upiId);
+      setCopiedUpi(true);
+      setTimeout(() => setCopiedUpi(false), 2000);
+    } catch {
+      // Fallback ignored if clipboard blocked
+    }
+  };
+
+  const handleScreenshotUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setErrorMessage(null);
+    setIsUploadingScreenshot(true);
+    try {
+      const url = await uploadPaymentImage(file, "screenshot");
+      setPaymentScreenshotUrl(url);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : "Failed to upload payment screenshot."
+      );
+    } finally {
+      setIsUploadingScreenshot(false);
+      if (screenshotInputRef.current) screenshotInputRef.current.value = "";
+    }
+  };
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -57,6 +132,18 @@ export default function CheckoutPage() {
     e.preventDefault();
     if (cart.length === 0) {
       setErrorMessage("Your bag is empty. Please add items before checking out.");
+      return;
+    }
+
+    if (paymentMethod === "UPI" && hasMerchantQr && !paymentScreenshotUrl) {
+      setErrorMessage(
+        "Please scan the UPI QR code, complete your payment, and upload the payment screenshot before placing the order."
+      );
+      return;
+    }
+
+    if (isUploadingScreenshot) {
+      setErrorMessage("Please wait for your payment screenshot to finish uploading.");
       return;
     }
 
@@ -82,6 +169,10 @@ export default function CheckoutPage() {
         })),
         couponCode: appliedCoupon?.code,
         paymentMethod,
+        paymentScreenshotUrl:
+          paymentMethod === "UPI" ? paymentScreenshotUrl || null : null,
+        paymentUtr:
+          paymentMethod === "UPI" ? paymentUtr.trim() || null : null,
         notes: formData.notes,
       };
 
@@ -131,20 +222,20 @@ export default function CheckoutPage() {
 
   return (
     <div className="bg-[#F5F3EE] min-h-screen py-10 px-4 sm:px-8 max-w-[1600px] mx-auto">
-      {/* Test Sandbox Alert Notice */}
+      {/* Checkout Trust Notice */}
       <div className="mb-8 bg-[#111111] text-[#F5F3EE] border-l-4 border-[#39FF14] p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#39FF14] animate-ping" />
+          <ShieldCheck className="w-4 h-4 text-[#39FF14] shrink-0" />
           <span className="font-semibold tracking-wider uppercase text-[#39FF14]">
-            SECURE SANDBOX PAYMENT INTEGRATION ACTIVE
+            DIRECT UPI QR &amp; CASH ON DELIVERY
           </span>
           <span className="hidden md:inline text-[#888888]">•</span>
           <span className="text-[#CCCCCC]">
-            Simulated checkout with live database stock deduction & instant order confirmation.
+            Zero payment gateway fees. Scan QR, upload your payment receipt, and receive instant order confirmation.
           </span>
         </div>
         <span className="text-[10px] tracking-widest uppercase bg-white/10 px-2 py-0.5 text-white/80 self-start sm:self-auto">
-          DEV SANDBOX
+          VERIFIED
         </span>
       </div>
 
@@ -333,23 +424,22 @@ export default function CheckoutPage() {
 
               <div className="space-y-4">
                 {/* Option 1: UPI */}
-                <label
-                  className={`flex items-start p-4 border cursor-pointer transition-all ${
+                <div
+                  className={`p-4 border transition-all ${
                     paymentMethod === "UPI"
                       ? "border-[#111111] bg-[#F5F3EE]"
                       : "border-[#D6D2CA] bg-white hover:border-[#888888]"
                   }`}
                 >
-                  <input
-                    type="radio"
-                    name="payment"
-                    value="UPI"
-                    checked={paymentMethod === "UPI"}
-                    onChange={() => setPaymentMethod("UPI")}
-                    className="mt-1"
-                  />
-                  <div className="ml-3 flex-1">
-                    <div className="flex items-center justify-between">
+                  <label className="flex items-center cursor-pointer">
+                    <input
+                      type="radio"
+                      name="payment"
+                      value="UPI"
+                      checked={paymentMethod === "UPI"}
+                      onChange={() => setPaymentMethod("UPI")}
+                    />
+                    <div className="ml-3 flex-1 flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-2">
                         <Smartphone className="w-4 h-4 text-[#111111]" />
                         <span>UPI (Google Pay, PhonePe, Paytm, BHIM)</span>
@@ -358,25 +448,191 @@ export default function CheckoutPage() {
                         RECOMMENDED
                       </span>
                     </div>
-                    {paymentMethod === "UPI" && (
-                      <div className="mt-3 pt-3 border-t border-[#D6D2CA] text-xs">
-                        <label className="block text-[11px] font-medium text-[#666666] mb-1">
-                          Enter your VPA / UPI ID:
-                        </label>
-                        <input
-                          type="text"
-                          value={upiId}
-                          onChange={(e) => setUpiId(e.target.value)}
-                          placeholder="username@okaxis or mobile@upi"
-                          className="w-full max-w-sm bg-white border border-[#D6D2CA] p-2 text-xs focus:outline-none focus:border-[#111111]"
-                        />
-                        <p className="text-[10px] text-[#777777] mt-1">
-                          A payment collect request will be sent to your UPI app upon placing order.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </label>
+                  </label>
+
+                  {paymentMethod === "UPI" && (
+                    <div className="mt-4 pt-4 border-t border-[#D6D2CA] space-y-5 text-xs">
+                      {isLoadingUpi ? (
+                        <div className="py-6 text-center text-[#777777] flex items-center justify-center gap-2">
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Loading UPI payment QR...</span>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                          {/* QR Code Column */}
+                          <div className="md:col-span-5 flex flex-col items-center bg-white border border-[#D6D2CA] p-4 space-y-3">
+                            {hasMerchantQr ? (
+                              <>
+                                <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-[#111111]">
+                                  1. SCAN &amp; PAY ₹{totalAmount.toLocaleString("en-IN")}
+                                </span>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={upiSettings.upiQrImageUrl}
+                                  alt="Scan to pay via UPI"
+                                  className="w-44 h-44 object-contain bg-white border border-[#EAE7E0] p-1"
+                                />
+                                {upiSettings.upiPayeeName && (
+                                  <p className="text-[11px] font-semibold text-[#111111]">
+                                    {upiSettings.upiPayeeName}
+                                  </p>
+                                )}
+                              </>
+                            ) : (
+                              <div className="py-6 px-2 text-center space-y-2 text-[#666666]">
+                                <QrCode className="w-10 h-10 mx-auto opacity-40" />
+                                <p className="text-[11px]">
+                                  UPI QR code is not uploaded yet. You can pay using our UPI ID below or choose Cash on Delivery.
+                                </p>
+                              </div>
+                            )}
+
+                            {upiSettings.upiId && (
+                              <div className="w-full pt-2 border-t border-[#EAE7E0] space-y-2">
+                                <div className="flex items-center justify-between gap-2 bg-[#F5F3EE] border border-[#D6D2CA] px-2.5 py-1.5">
+                                  <span className="font-mono text-[11px] text-[#111111] truncate">
+                                    {upiSettings.upiId}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={handleCopyUpiId}
+                                    className="text-[10px] font-bold uppercase text-[#111111] hover:opacity-70 flex items-center gap-1 shrink-0 cursor-pointer"
+                                  >
+                                    {copiedUpi ? (
+                                      <>
+                                        <Check className="w-3 h-3 text-emerald-700" />
+                                        <span className="text-emerald-700">Copied</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy className="w-3 h-3" />
+                                        <span>Copy</span>
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+                                {upiDeepLink && (
+                                  <a
+                                    href={upiDeepLink}
+                                    className="w-full flex items-center justify-center gap-1.5 bg-[#111111] text-[#F5F3EE] py-2 text-[10px] font-bold uppercase tracking-wider hover:bg-[#333333] transition-colors"
+                                  >
+                                    <ExternalLink className="w-3 h-3 text-[#39FF14]" />
+                                    <span>Open UPI App (Mobile)</span>
+                                  </a>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Screenshot Upload Column */}
+                          <div className="md:col-span-7 space-y-4">
+                            <div>
+                              <p className="text-[10px] tracking-[0.2em] uppercase font-bold text-[#111111] mb-1">
+                                2. UPLOAD PAYMENT SCREENSHOT {hasMerchantQr ? "*" : "(Optional)"}
+                              </p>
+                              <p className="text-[11px] text-[#666666] leading-relaxed">
+                                After completing the payment of{" "}
+                                <strong className="text-[#111111]">
+                                  ₹{totalAmount.toLocaleString("en-IN")}
+                                </strong>
+                                , upload your payment confirmation screenshot so our atelier can verify and dispatch your order.
+                              </p>
+                            </div>
+
+                            <input
+                              ref={screenshotInputRef}
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp,image/avif"
+                              onChange={handleScreenshotUpload}
+                              className="hidden"
+                            />
+
+                            {paymentScreenshotUrl ? (
+                              <div className="bg-white border border-emerald-600/40 p-3 flex items-center gap-4">
+                                <a
+                                  href={paymentScreenshotUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="shrink-0 border border-[#D6D2CA] bg-[#F5F3EE] p-1"
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={paymentScreenshotUrl}
+                                    alt="Payment screenshot preview"
+                                    className="w-16 h-20 object-cover"
+                                  />
+                                </a>
+                                <div className="flex-1 min-w-0 space-y-1.5">
+                                  <p className="text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
+                                    <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                                    <span>Payment Screenshot Attached</span>
+                                  </p>
+                                  <div className="flex flex-wrap gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => screenshotInputRef.current?.click()}
+                                      disabled={isUploadingScreenshot}
+                                      className="text-[10px] font-bold uppercase tracking-wider border border-[#D6D2CA] px-2.5 py-1 bg-[#F5F3EE] text-[#111111] hover:border-[#111111] cursor-pointer"
+                                    >
+                                      Replace
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setPaymentScreenshotUrl("")}
+                                      className="text-[10px] font-bold uppercase tracking-wider border border-rose-300 px-2.5 py-1 bg-rose-50 text-rose-700 hover:bg-rose-100 flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                      <span>Remove</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => screenshotInputRef.current?.click()}
+                                disabled={isUploadingScreenshot}
+                                className="w-full border-2 border-dashed border-[#B8B2A7] hover:border-[#111111] bg-white p-5 flex flex-col items-center justify-center gap-2 text-center transition-colors disabled:opacity-60 cursor-pointer"
+                              >
+                                {isUploadingScreenshot ? (
+                                  <>
+                                    <Loader2 className="w-6 h-6 animate-spin text-[#111111]" />
+                                    <span className="text-xs font-semibold text-[#111111]">
+                                      Uploading screenshot...
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Upload className="w-6 h-6 text-[#111111]" />
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                                      Click to Upload Payment Screenshot
+                                    </span>
+                                    <span className="text-[10px] text-[#777777]">
+                                      JPG, PNG or WebP (max 4 MB)
+                                    </span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+
+                            <div>
+                              <label className="block text-[10px] uppercase tracking-wider font-semibold text-[#666666] mb-1">
+                                UTR / Transaction Reference ID (Optional)
+                              </label>
+                              <input
+                                type="text"
+                                value={paymentUtr}
+                                onChange={(e) => setPaymentUtr(e.target.value)}
+                                placeholder="e.g. 436512345678 (12-digit UTR)"
+                                className="w-full bg-white border border-[#D6D2CA] p-2.5 text-xs font-mono focus:outline-none focus:border-[#111111]"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 {/* Option 2: COD */}
                 <label

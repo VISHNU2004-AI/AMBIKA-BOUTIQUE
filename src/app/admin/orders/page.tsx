@@ -16,6 +16,9 @@ import {
   Printer,
   MessageCircle,
   Loader2,
+  ImageIcon,
+  ExternalLink,
+  CheckCircle2,
 } from "lucide-react";
 import {
   formatOrderDate,
@@ -55,6 +58,8 @@ interface OrderRecord {
   totalAmount: number;
   paymentMethod: string;
   paymentStatus: string;
+  paymentScreenshotUrl?: string | null;
+  paymentUtr?: string | null;
   orderStatus: string;
   trackingNumber?: string | null;
   trackingCourier?: string | null;
@@ -76,6 +81,7 @@ function AdminOrdersContent() {
     "ALL"
   );
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<OrderRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -289,6 +295,7 @@ function AdminOrdersContent() {
       o.customerEmail.toLowerCase().includes(q) ||
       o.customerPhone.toLowerCase().includes(q) ||
       (o.trackingNumber || "").toLowerCase().includes(q) ||
+      (o.paymentUtr || "").toLowerCase().includes(q) ||
       o.items.some(
         (item) =>
           item.productName.toLowerCase().includes(q) ||
@@ -327,6 +334,8 @@ function AdminOrdersContent() {
         "Total Amount",
         "Payment Method",
         "Payment Status",
+        "Payment UTR",
+        "Payment Screenshot",
         "Order Status",
         "Courier",
         "Tracking AWB",
@@ -351,6 +360,8 @@ function AdminOrdersContent() {
         o.totalAmount,
         o.paymentMethod,
         o.paymentStatus,
+        o.paymentUtr || "",
+        o.paymentScreenshotUrl || "",
         o.orderStatus,
         o.trackingCourier || "",
         o.trackingNumber || "",
@@ -609,6 +620,25 @@ function AdminOrdersContent() {
                       >
                         {order.paymentStatus}
                       </span>
+                      {order.paymentScreenshotUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setLightboxImage(order.paymentScreenshotUrl!)}
+                          className={`flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 border w-fit cursor-pointer ${
+                            order.paymentStatus === "PENDING"
+                              ? "bg-[#39FF14]/15 border-[#39FF14] text-[#39FF14]"
+                              : "bg-sky-950/60 border-sky-500/40 text-sky-300"
+                          }`}
+                          title="View customer payment screenshot"
+                        >
+                          <ImageIcon className="w-2.5 h-2.5" />
+                          <span>
+                            {order.paymentStatus === "PENDING"
+                              ? "VERIFY PROOF"
+                              : "VIEW PROOF"}
+                          </span>
+                        </button>
+                      )}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span
@@ -862,6 +892,96 @@ function AdminOrdersContent() {
               </div>
             </div>
 
+            {/* UPI Payment Proof / Screenshot Verification */}
+            {(selectedOrder.paymentScreenshotUrl || selectedOrder.paymentUtr) && (
+              <div className="mb-5 bg-[#141414] border border-[#39FF14]/40 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-[10px] tracking-widest uppercase font-bold text-[#39FF14] flex items-center gap-1.5">
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    <span>UPI PAYMENT PROOF &amp; VERIFICATION</span>
+                  </h3>
+                  {editPaymentStatus !== "COMPLETED" && (
+                    <button
+                      type="button"
+                      onClick={() => setEditPaymentStatus("COMPLETED")}
+                      className="text-[10px] font-bold uppercase tracking-wider bg-emerald-950 border border-emerald-500/50 text-emerald-300 px-2.5 py-1 hover:bg-emerald-900 flex items-center gap-1 cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-3 h-3" />
+                      <span>Mark Verified (Click Update)</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-4 items-start">
+                  {selectedOrder.paymentScreenshotUrl && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxImage(selectedOrder.paymentScreenshotUrl!)
+                      }
+                      className="border border-[#333333] hover:border-[#39FF14] bg-black p-1 transition-colors shrink-0 cursor-pointer"
+                      title="Click to zoom screenshot"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={selectedOrder.paymentScreenshotUrl}
+                        alt={`Payment screenshot for ${selectedOrder.orderNumber}`}
+                        className="w-28 h-36 object-contain"
+                      />
+                    </button>
+                  )}
+
+                  <div className="space-y-2 text-xs flex-1 min-w-0">
+                    {selectedOrder.paymentUtr && (
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[#888888]">UTR / Ref ID:</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopy(selectedOrder.paymentUtr!, "UTR Ref")
+                          }
+                          className="font-mono font-bold text-[#F5F3EE] hover:text-[#39FF14] flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>{selectedOrder.paymentUtr}</span>
+                          <Copy className="w-3 h-3 opacity-60" />
+                        </button>
+                      </div>
+                    )}
+                    <p className="text-[11px] text-[#888888]">
+                      Verify that{" "}
+                      <strong className="text-[#F5F3EE]">
+                        {formatINR(selectedOrder.totalAmount)}
+                      </strong>{" "}
+                      has been received in your bank/UPI app before marking payment status as{" "}
+                      <strong className="text-emerald-300">COMPLETED</strong>.
+                    </p>
+                    {selectedOrder.paymentScreenshotUrl && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLightboxImage(selectedOrder.paymentScreenshotUrl!)
+                          }
+                          className="border border-[#333333] bg-[#111111] text-[#F5F3EE] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider hover:border-[#39FF14] cursor-pointer"
+                        >
+                          Zoom Screenshot
+                        </button>
+                        <a
+                          href={selectedOrder.paymentScreenshotUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="border border-[#333333] bg-[#111111] text-[#F5F3EE] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider hover:border-[#39FF14] flex items-center gap-1"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Open Full Image</span>
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Update Status, Payment & Courier Form */}
             <form
               onSubmit={handleUpdateOrder}
@@ -970,6 +1090,51 @@ function AdminOrdersContent() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Payment Screenshot Lightbox */}
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxImage(null)}
+        >
+          <div
+            className="relative max-w-2xl w-full max-h-[90vh] bg-[#141414] border border-[#333333] p-3 flex flex-col gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between text-xs pb-2 border-b border-[#2A2A2A]">
+              <span className="uppercase tracking-wider font-bold text-[#39FF14]">
+                Customer UPI Payment Proof
+              </span>
+              <div className="flex items-center gap-3">
+                <a
+                  href={lightboxImage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[10px] uppercase tracking-wider text-[#CCCCCC] hover:text-[#39FF14] flex items-center gap-1"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  <span>Open Original</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setLightboxImage(null)}
+                  className="text-[#888888] hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-auto flex items-center justify-center bg-black p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={lightboxImage}
+                alt="Payment screenshot full view"
+                className="max-h-[75vh] w-auto object-contain"
+              />
+            </div>
           </div>
         </div>
       )}
