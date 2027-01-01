@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import ConfettiTrigger from "./ConfettiTrigger";
+import PurchaseTracker from "./PurchaseTracker";
 import { formatOrderDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -41,8 +42,20 @@ export default async function OrderConfirmationPage({
 
   return (
     <div className="bg-[#F5F3EE] min-h-screen py-12 px-4 sm:px-8 max-w-[1200px] mx-auto">
-      {/* Confetti Celebration on mount */}
+      {/* Confetti Celebration & GTM Purchase Event on mount */}
       <ConfettiTrigger />
+      <PurchaseTracker
+        orderNumber={order.orderNumber}
+        totalAmount={order.totalAmount}
+        shippingFee={order.shippingFee}
+        items={order.items.map((item) => ({
+          id: item.productCode || item.productId || item.id,
+          name: item.productName,
+          price: item.unitPrice,
+          quantity: item.quantity,
+          variant: `${item.size} / ${item.color}`,
+        }))}
+      />
 
       {/* Header Banner */}
       <div className="text-center max-w-xl mx-auto mb-12">

@@ -11,9 +11,13 @@ import {
   Upload,
   Trash2,
   Loader2,
+  Copy,
+  ExternalLink,
+  Code2,
 } from "lucide-react";
 import { uploadPaymentImage } from "@/lib/image-upload";
 import { isValidImageSrc } from "@/lib/format";
+import { normalizeGtmId } from "@/lib/gtm";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState({
@@ -28,13 +32,30 @@ export default function AdminSettingsPage() {
     upiQrImageUrl: "",
     upiId: "",
     upiPayeeName: "ENDI CLOTHING",
+    gtmContainerId: "",
   });
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingQr, setIsUploadingQr] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [copiedFeed, setCopiedFeed] = useState<string | null>(null);
   const qrInputRef = useRef<HTMLInputElement>(null);
+
+  const validGtmId = normalizeGtmId(settings.gtmContainerId);
+  const catalogXmlUrl = "https://www.endiclothing.store/api/meta-catalog";
+  const catalogCsvUrl = "https://www.endiclothing.store/api/meta-catalog?format=csv";
+
+  const handleCopyUrl = async (url: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedFeed(label);
+      showToast("success", `${label} copied to clipboard.`);
+      setTimeout(() => setCopiedFeed((prev) => (prev === label ? null : prev)), 2500);
+    } catch {
+      showToast("error", "Could not copy URL.");
+    }
+  };
   const [toast, setToast] = useState<{
     type: "success" | "error";
     message: string;
@@ -480,7 +501,133 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        {/* 5. Payment Integrations Summary */}
+        {/* 5. Google Tag Manager & Meta Ads Product Catalog */}
+        <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-6 sm:p-8 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#2A2A2A]">
+            <h2 className="text-xs tracking-[0.25em] uppercase font-bold text-[#F5F3EE] flex items-center gap-2">
+              <Code2 className="w-4 h-4 text-[#39FF14]" />
+              <span>GOOGLE TAG MANAGER &amp; META ADS CATALOG</span>
+            </h2>
+            <span
+              className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border ${
+                validGtmId
+                  ? "bg-emerald-950/60 border-emerald-500/40 text-emerald-300"
+                  : "bg-amber-950/60 border-amber-500/40 text-amber-300"
+              }`}
+            >
+              {validGtmId ? `ACTIVE: ${validGtmId}` : "NOT CONFIGURED"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#888888]">
+                GTM Web Container ID
+              </label>
+              <input
+                type="text"
+                name="gtmContainerId"
+                value={settings.gtmContainerId}
+                onChange={handleChange}
+                placeholder="GTM-XXXXXXX"
+                className="w-full bg-[#111111] border border-[#333333] p-3 text-xs text-[#F5F3EE] font-mono uppercase focus:outline-none focus:border-[#39FF14]"
+              />
+              {settings.gtmContainerId.trim() && !validGtmId ? (
+                <p className="text-[10px] text-rose-400">
+                  Invalid format. Please use format like GTM-ABC1234.
+                </p>
+              ) : (
+                <p className="text-[10px] text-[#666666]">
+                  Paste your Google Tag Manager Web Container ID and click Save Settings. GTM loads automatically across all customer pages (excluded from /admin).
+                </p>
+              )}
+            </div>
+
+            <div className="bg-[#141414] border border-[#2A2A2A] p-4 space-y-2 text-[11px] text-[#AAAAAA]">
+              <p className="text-[10px] uppercase tracking-wider font-bold text-[#39FF14]">
+                Active DataLayer Events (Meta Ads Ready)
+              </p>
+              <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                {[
+                  "page_view",
+                  "view_item",
+                  "add_to_cart",
+                  "add_to_wishlist",
+                  "begin_checkout",
+                  "purchase",
+                ].map((ev) => (
+                  <span
+                    key={ev}
+                    className="bg-[#1E1E1E] border border-[#333333] px-2 py-0.5 text-[#EEEEEE]"
+                  >
+                    {ev}
+                  </span>
+                ))}
+              </div>
+              <p className="text-[10px] text-[#777777] pt-1">
+                Every event includes <code className="text-[#CCCCCC]">content_ids</code> matching your Meta Catalog <code className="text-[#CCCCCC]">id</code> (<code className="text-[#CCCCCC]">productCode</code>), <code className="text-[#CCCCCC]">currency: &quot;INR&quot;</code>, and <code className="text-[#CCCCCC]">value</code>.
+              </p>
+            </div>
+          </div>
+
+          {/* Live Product Catalog Feeds */}
+          <div className="pt-3 border-t border-[#2A2A2A] space-y-3">
+            <p className="text-[11px] uppercase tracking-wider font-semibold text-[#F5F3EE]">
+              Meta Commerce Manager — Live Product Catalog Feed URLs
+            </p>
+            <div className="space-y-2">
+              {[
+                { label: "XML Feed (Recommended)", url: catalogXmlUrl },
+                { label: "CSV Feed", url: catalogCsvUrl },
+              ].map((feed) => (
+                <div
+                  key={feed.url}
+                  className="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#111111] border border-[#333333] p-2.5"
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#888888] w-44 shrink-0">
+                    {feed.label}
+                  </span>
+                  <code className="text-[11px] font-mono text-[#39FF14] flex-1 truncate">
+                    {feed.url}
+                  </code>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyUrl(feed.url, feed.label)}
+                      className="border border-[#333333] px-2.5 py-1 text-[10px] font-bold uppercase text-[#EEEEEE] hover:border-[#39FF14] flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedFeed === feed.label ? (
+                        <>
+                          <Check className="w-3 h-3 text-[#39FF14]" />
+                          <span className="text-[#39FF14]">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                    <a
+                      href={feed.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="border border-[#333333] px-2.5 py-1 text-[10px] font-bold uppercase text-[#EEEEEE] hover:border-[#39FF14] flex items-center gap-1"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      <span>Open</span>
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-[10px] text-[#666666]">
+              Paste the XML Feed URL in Meta Commerce Manager → Catalog → Data Sources → Data Feed (Scheduled) so all published products sync automatically with stock, prices, and images.
+            </p>
+          </div>
+        </div>
+
+        {/* 6. Payment Integrations Summary */}
         <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-6 sm:p-8 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-[#F5F3EE]">
             <ShieldCheck className="w-4 h-4 text-[#39FF14]" />

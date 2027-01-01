@@ -18,6 +18,7 @@ import NeonTicker from "@/components/NeonTicker";
 
 export interface ShowroomProduct {
   id: string;
+  productCode?: string | null;
   name: string;
   slug: string;
   headline?: string | null;
@@ -154,6 +155,7 @@ export default function InteractiveShowroom({
     if (!activeProduct || !activeVariant) return;
     addToCart({
       productId: activeProduct.id,
+      productCode: activeProduct.productCode,
       productSlug: activeProduct.slug,
       productName: activeProduct.name,
       productImage: frontImage,

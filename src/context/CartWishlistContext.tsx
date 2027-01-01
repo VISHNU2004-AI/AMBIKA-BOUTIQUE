@@ -9,10 +9,12 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { trackAddToCart, trackAddToWishlist } from "@/lib/gtm";
 
 export interface CartItem {
   id: string;
   productId: string;
+  productCode?: string | null;
   productSlug: string;
   productName: string;
   productImage: string;
@@ -183,6 +185,14 @@ export function CartWishlistProvider({
         }
       });
 
+      trackAddToCart({
+        id: safeItem.productCode || safeItem.productId,
+        name: safeItem.productName,
+        price: safeItem.unitPrice,
+        quantity: safeItem.quantity,
+        variant: `${safeItem.size} / ${safeItem.color}`,
+      });
+
       if (options?.openDrawer !== false) {
         setIsCartOpen(true);
       }
@@ -250,6 +260,7 @@ export function CartWishlistProvider({
           return prev.filter((id) => id !== productId);
         } else {
           showToast("Added to wishlist");
+          trackAddToWishlist(productId);
           return [...prev, productId];
         }
       });

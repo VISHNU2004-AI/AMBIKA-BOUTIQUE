@@ -7,7 +7,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
 import ToastNotification from "@/components/ToastNotification";
+import GoogleTagManager from "@/components/analytics/GoogleTagManager";
 import { getSettingsMapCached } from "@/lib/catalog-cache";
+import { normalizeGtmId } from "@/lib/gtm";
 
 export const revalidate = 60;
 
@@ -69,12 +71,19 @@ export default async function RootLayout({
     settings = {};
   }
 
+  const gtmId = normalizeGtmId(
+    settings.gtmContainerId || process.env.NEXT_PUBLIC_GTM_ID
+  );
+
   return (
     <html
       lang="en"
       className={`${cormorant.variable} ${inter.variable} h-full antialiased selection:bg-[#39FF14] selection:text-[#111111]`}
     >
       <body className="min-h-full flex flex-col bg-[#F5F3EE] text-[#111111]">
+        <Suspense fallback={null}>
+          <GoogleTagManager gtmId={gtmId} />
+        </Suspense>
         <CartWishlistProvider>
           <Suspense fallback={<div className="h-20 bg-[#F5F3EE]" />}>
             <Header

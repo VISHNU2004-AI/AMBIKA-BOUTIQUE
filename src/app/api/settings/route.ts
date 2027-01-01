@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSettingsMapCached, revalidateCatalog } from "@/lib/catalog-cache";
+import { normalizeGtmId } from "@/lib/gtm";
 
 export async function GET() {
   try {
@@ -28,10 +29,31 @@ export async function PUT(req: Request) {
 
     for (const [key, value] of Object.entries(body)) {
       if (typeof value === "string") {
+        let finalValue = value;
+        if (key === "gtmContainerId") {
+          const trimmed = value.trim();
+          if (trimmed.length > 0) {
+            const validGtm = normalizeGtmId(trimmed);
+            if (!validGtm) {
+              return NextResponse.json(
+                {
+                  success: false,
+                  error:
+                    "Invalid Google Tag Manager Container ID. Use format GTM-XXXXXXX.",
+                },
+                { status: 400 }
+              );
+            }
+            finalValue = validGtm;
+          } else {
+            finalValue = "";
+          }
+        }
+
         await prisma.storeSetting.upsert({
           where: { key },
-          update: { value },
-          create: { key, value },
+          update: { value: finalValue },
+          create: { key, value: finalValue },
         });
       }
     }

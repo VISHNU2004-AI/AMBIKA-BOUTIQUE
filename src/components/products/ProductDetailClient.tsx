@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { useCartWishlist } from "@/context/CartWishlistContext";
+import { trackViewItem } from "@/lib/gtm";
 import ProductCard from "./ProductCard";
 
 export interface FullProduct {
@@ -87,7 +88,7 @@ export default function ProductDetailClient({
 
   const currentStock = activeVariant ? activeVariant.stock : 0;
 
-  // Track recently viewed products in localStorage
+  // Track recently viewed products in localStorage & push GTM view_item event
   useEffect(() => {
     try {
       const stored =
@@ -102,13 +103,28 @@ export default function ProductDetailClient({
     } catch (e) {
       console.error(e);
     }
-  }, [product.id]);
+
+    trackViewItem({
+      id: product.productCode || product.id,
+      name: product.name,
+      price: product.salePrice || product.basePrice,
+      category: product.category?.name,
+    });
+  }, [
+    product.id,
+    product.productCode,
+    product.name,
+    product.salePrice,
+    product.basePrice,
+    product.category?.name,
+  ]);
 
   const handleAddToCart = () => {
     if (!activeVariant || currentStock <= 0) return;
 
     addToCart({
       productId: product.id,
+      productCode: product.productCode,
       productSlug: product.slug,
       productName: product.name,
       productImage: product.images[0]?.url || "/images/products/lilac-chanderi-front.jpg",
@@ -126,6 +142,7 @@ export default function ProductDetailClient({
     addToCart(
       {
         productId: product.id,
+        productCode: product.productCode,
         productSlug: product.slug,
         productName: product.name,
         productImage:

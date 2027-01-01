@@ -24,6 +24,7 @@ import {
 import { useCartWishlist } from "@/context/CartWishlistContext";
 import { uploadPaymentImage } from "@/lib/image-upload";
 import { isValidImageSrc } from "@/lib/format";
+import { trackBeginCheckout } from "@/lib/gtm";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -65,6 +66,23 @@ export default function CheckoutPage() {
   const screenshotInputRef = useRef<HTMLInputElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const hasFiredBeginCheckoutRef = useRef(false);
+
+  useEffect(() => {
+    if (hasFiredBeginCheckoutRef.current || cart.length === 0) return;
+    hasFiredBeginCheckoutRef.current = true;
+    trackBeginCheckout(
+      cart.map((item) => ({
+        id: item.productCode || item.productId,
+        name: item.productName,
+        price: item.unitPrice,
+        quantity: item.quantity,
+        variant: `${item.size} / ${item.color}`,
+      })),
+      totalAmount
+    );
+  }, [cart, totalAmount]);
 
   useEffect(() => {
     fetch("/api/settings", { cache: "no-store" })

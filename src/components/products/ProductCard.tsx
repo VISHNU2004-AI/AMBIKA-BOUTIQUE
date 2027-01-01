@@ -9,6 +9,7 @@ import { useCartWishlist } from "@/context/CartWishlistContext";
 export interface ProductCardProps {
   product: {
     id: string;
+    productCode?: string | null;
     name: string;
     slug: string;
     basePrice: number;
@@ -61,6 +62,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
     addToCart({
       productId: product.id,
+      productCode: product.productCode,
       productSlug: product.slug,
       productName: product.name,
       productImage: frontImage,
